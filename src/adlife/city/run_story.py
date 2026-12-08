@@ -157,11 +157,13 @@ KEY_MOMENTS_PER_DAY_FILL: Final = 6
 # The selection policy whose not-chosen moments are "only the first 4 ... and 60 per run".
 _EARLIEST_FIRST_SELECTION_POLICY_VERSION: Final = 2
 
-# The five packaged fictional towns that have catalog names; a test pins this tuple to
+# The seven packaged fictional towns, in catalog order. A test pins this tuple to
 # the packaged catalog so a new town cannot ship without its translated name.
 PACKAGED_CITY_IDS: Final = (
+    "fictional-campus-ring-v2",
     "fictional-grid-v2",
     "fictional-harbor-loop-v2",
+    "fictional-market-square-v2",
     "fictional-new-district-v2",
     "fictional-old-town-v2",
     "fictional-river-junction-v2",
@@ -177,6 +179,8 @@ _TEMPLATE_KEYS: Final[Mapping[str, TemplateKey]] = {
     "persona-008": "tavi",
     "persona-009": "selun",
     "persona-010": "halvi",
+    "persona-011": "mira",
+    "persona-012": "soren",
 }
 # Template personas keep colours 0-9 in catalog order; every other persona follows from 10.
 _TEMPLATE_COLOURS: Final[Mapping[TemplateKey, int]] = {

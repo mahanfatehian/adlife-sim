@@ -69,7 +69,8 @@ StoryFundedLimit: TypeAlias = Literal[10, 20, 40, 60, 120, 250, 500, 1000]
 Effect: TypeAlias = Literal["higher", "lower", "same"]
 StoryChannel: TypeAlias = Literal["mobile-feed", "roadside-billboard"]
 TemplateKey: TypeAlias = Literal[
-    "lumo", "veyra", "orilo", "nuvin", "pimo", "zarel", "ketra", "tavi", "selun", "halvi"
+    "lumo", "veyra", "orilo", "nuvin", "pimo", "zarel", "ketra", "tavi", "selun", "halvi",
+    "mira", "soren",
 ]
 LabelGroup: TypeAlias = Literal["ai", "practice"]
 TraitName: TypeAlias = Literal[
