@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "issued_on": "2026-10-21",
+  "issued_on": "2026-12-07",
   "entries": [
     {
       "city_id": "fictional-grid-v2",
@@ -137,6 +137,62 @@
         "source_url": "https://example.org/fictional-river-junction",
         "license": "CC0-1.0",
         "attribution": "Fictional river-junction streets; not real map data"
+      },
+      "known_omissions": [
+        "No measured traffic, population, land use, or resident calibration",
+        "No turn restrictions or time-dependent access",
+        "Synthetic geometry; not a real city"
+      ]
+    },
+    {
+      "city_id": "fictional-market-square-v2",
+      "display_name": "Fictional Market Square V2",
+      "resource_name": "fictional-market-square-v2.json",
+      "pack_sha256": "233c0d97d575723d3d843608f3cf5f87e11f3522cb0c791b8a99bf38409de536",
+      "pack_schema_version": 2,
+      "data_origin": "fictional",
+      "qualification": "fictional-fixture",
+      "reviewer_role": null,
+      "reviewed_on": null,
+      "coverage": {"west": 3.0, "south": 0.1, "east": 3.06, "north": 0.16},
+      "time_zone": "Etc/UTC",
+      "source": {
+        "provider": "AdLife Fictional Cartography",
+        "dataset": "Bundled fictional market square",
+        "version": "2.0.0",
+        "published_on": "2026-12-07",
+        "source_sha256": "82a309db5e8496f56bbd00853a88033d5e0efb1ae79b0cc8d9a28a409f1448eb",
+        "source_url": "https://example.org/fictional-market-square",
+        "license": "CC0-1.0",
+        "attribution": "Fictional market-square streets; not real map data"
+      },
+      "known_omissions": [
+        "No measured traffic, population, land use, or resident calibration",
+        "No turn restrictions or time-dependent access",
+        "Synthetic geometry; not a real city"
+      ]
+    },
+    {
+      "city_id": "fictional-campus-ring-v2",
+      "display_name": "Fictional Campus Ring V2",
+      "resource_name": "fictional-campus-ring-v2.json",
+      "pack_sha256": "6686795f9be3a1bb9b14859aeaf57974549a9b6aa6b64ac1a72aae90f463ddfc",
+      "pack_schema_version": 2,
+      "data_origin": "fictional",
+      "qualification": "fictional-fixture",
+      "reviewer_role": null,
+      "reviewed_on": null,
+      "coverage": {"west": 4.0, "south": 0.19, "east": 4.1, "north": 0.27},
+      "time_zone": "Etc/UTC",
+      "source": {
+        "provider": "AdLife Fictional Cartography",
+        "dataset": "Bundled fictional campus ring",
+        "version": "2.0.0",
+        "published_on": "2026-12-07",
+        "source_sha256": "004bb71f79b0592832c64c9dbff40cb3952ab2cca4639cecb7c8237d5f2dfcf9",
+        "source_url": "https://example.org/fictional-campus-ring",
+        "license": "CC0-1.0",
+        "attribution": "Fictional campus-ring streets; not real map data"
       },
       "known_omissions": [
         "No measured traffic, population, land use, or resident calibration",
