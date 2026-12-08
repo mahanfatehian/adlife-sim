@@ -240,6 +240,54 @@
         "recall_strength": 0.05,
         "purchase_intention": 0.3
       }
+    },
+    {
+      "persona_id": "persona-011",
+      "count": 1,
+      "fictional": true,
+      "display_name": "Fictional Mira",
+      "age": 28,
+      "occupation": "Invented night-market baker",
+      "background": "A wholly invented character who bakes for an imagined night market and keeps a notebook of bread experiments. Mira walks to the square before dusk, sells until late, and listens to the same few songs on the way home. They hope to open a second stall that sells only morning buns. This season the flour costs more, so Mira notices a price before a slogan and still tries one new recipe every week.",
+      "mbti": "ISFJ",
+      "interests": ["cooking", "food"],
+      "traits": {
+        "price_sensitivity": 0.72,
+        "novelty_seeking": 0.42,
+        "advertising_skepticism": 0.48,
+        "mobile_recall_encoding": 0.33,
+        "roadside_recall_encoding": 0.62,
+        "impulsivity": 0.22
+      },
+      "initial_state": {
+        "brand_sentiment": 0.05,
+        "recall_strength": 0.0,
+        "purchase_intention": 0.12
+      }
+    },
+    {
+      "persona_id": "persona-012",
+      "count": 1,
+      "fictional": true,
+      "display_name": "Fictional Soren",
+      "age": 44,
+      "occupation": "Invented campus groundskeeper",
+      "background": "A wholly invented character who keeps the paths of an imagined campus and names the trees for fun. Soren starts early, rides the ring road between gates, and eats lunch on the same bench every day. They hope to plant a small orchard the students can use without paying for it. This year the grounds budget was cut, so Soren repairs tools instead of replacing them and ignores any ad that sounds urgent.",
+      "mbti": "ISTP",
+      "interests": ["gardening", "commuting"],
+      "traits": {
+        "price_sensitivity": 0.58,
+        "novelty_seeking": 0.18,
+        "advertising_skepticism": 0.77,
+        "mobile_recall_encoding": 0.28,
+        "roadside_recall_encoding": 0.51,
+        "impulsivity": 0.16
+      },
+      "initial_state": {
+        "brand_sentiment": 0.0,
+        "recall_strength": 0.08,
+        "purchase_intention": 0.06
+      }
     }
   ]
 }
