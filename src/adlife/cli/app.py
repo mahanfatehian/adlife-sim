@@ -38,6 +38,7 @@ from adlife.cli.commands.doctor import command as doctor_command
 from adlife.cli.commands.guided_app import command as guided_app_command
 from adlife.cli.commands.init import command as init_command
 from adlife.cli.commands.population import app as population_app
+from adlife.cli.commands.present import command as present_command
 from adlife.cli.commands.replay import command as replay_command
 from adlife.cli.commands.report import command as report_command
 from adlife.cli.commands.run import command as run_command
@@ -104,6 +105,7 @@ app.command("run")(run_command)
 app.command("replay")(replay_command)
 app.command("compare")(compare_command)
 app.command("doctor")(doctor_command)
+app.command("present")(present_command)
 app.command("report")(report_command)
 app.command("demo")(demo_command)
 app.command("city")(city_command)
