@@ -1,0 +1,219 @@
+{
+  "schema_version": 2,
+  "city_id": "fictional-market-square-v2",
+  "name": "Fictional Market Square V2",
+  "time_zone": "Etc/UTC",
+  "source": {
+    "provider": "AdLife Fictional Cartography",
+    "dataset": "Bundled fictional market square",
+    "version": "2.0.0",
+    "published_on": "2026-12-07",
+    "source_sha256": "82a309db5e8496f56bbd00853a88033d5e0efb1ae79b0cc8d9a28a409f1448eb",
+    "source_url": "https://example.org/fictional-market-square",
+    "license": "CC0-1.0",
+    "attribution": "Fictional market-square streets; not real map data"
+  },
+  "bounds": {
+    "west": 3.0,
+    "south": 0.1,
+    "east": 3.06,
+    "north": 0.16
+  },
+  "known_omissions": [
+    "No measured traffic, population, land use, or resident calibration",
+    "No turn restrictions or time-dependent access",
+    "Synthetic geometry; not a real city"
+  ],
+  "nodes": [
+    {
+      "node_id": "market-south-west",
+      "longitude": 3.0,
+      "latitude": 0.1
+    },
+    {
+      "node_id": "market-south-center",
+      "longitude": 3.03,
+      "latitude": 0.1
+    },
+    {
+      "node_id": "market-south-east",
+      "longitude": 3.06,
+      "latitude": 0.1
+    },
+    {
+      "node_id": "market-middle-west",
+      "longitude": 3.0,
+      "latitude": 0.13
+    },
+    {
+      "node_id": "market-middle-center",
+      "longitude": 3.03,
+      "latitude": 0.13
+    },
+    {
+      "node_id": "market-middle-east",
+      "longitude": 3.06,
+      "latitude": 0.13
+    },
+    {
+      "node_id": "market-north-west",
+      "longitude": 3.0,
+      "latitude": 0.16
+    },
+    {
+      "node_id": "market-north-center",
+      "longitude": 3.03,
+      "latitude": 0.16
+    },
+    {
+      "node_id": "market-north-east",
+      "longitude": 3.06,
+      "latitude": 0.16
+    }
+  ],
+  "roads": [
+    {
+      "road_id": "market-south-west-center",
+      "source_node": "market-south-west",
+      "target_node": "market-south-center",
+      "kind": "residential",
+      "directions": [
+        "forward",
+        "backward"
+      ],
+      "shape": []
+    },
+    {
+      "road_id": "market-south-center-east",
+      "source_node": "market-south-center",
+      "target_node": "market-south-east",
+      "kind": "residential",
+      "directions": [
+        "forward",
+        "backward"
+      ],
+      "shape": []
+    },
+    {
+      "road_id": "market-middle-west-center",
+      "source_node": "market-middle-west",
+      "target_node": "market-middle-center",
+      "kind": "primary",
+      "directions": [
+        "forward",
+        "backward"
+      ],
+      "shape": []
+    },
+    {
+      "road_id": "market-middle-center-east",
+      "source_node": "market-middle-center",
+      "target_node": "market-middle-east",
+      "kind": "primary",
+      "directions": [
+        "forward",
+        "backward"
+      ],
+      "shape": []
+    },
+    {
+      "road_id": "market-north-west-center",
+      "source_node": "market-north-west",
+      "target_node": "market-north-center",
+      "kind": "residential",
+      "directions": [
+        "forward",
+        "backward"
+      ],
+      "shape": []
+    },
+    {
+      "road_id": "market-north-center-east",
+      "source_node": "market-north-center",
+      "target_node": "market-north-east",
+      "kind": "residential",
+      "directions": [
+        "forward",
+        "backward"
+      ],
+      "shape": []
+    },
+    {
+      "road_id": "market-west-south-middle",
+      "source_node": "market-south-west",
+      "target_node": "market-middle-west",
+      "kind": "residential",
+      "directions": [
+        "forward",
+        "backward"
+      ],
+      "shape": []
+    },
+    {
+      "road_id": "market-west-middle-north",
+      "source_node": "market-middle-west",
+      "target_node": "market-north-west",
+      "kind": "residential",
+      "directions": [
+        "forward",
+        "backward"
+      ],
+      "shape": []
+    },
+    {
+      "road_id": "market-center-south-middle",
+      "source_node": "market-south-center",
+      "target_node": "market-middle-center",
+      "kind": "secondary",
+      "directions": [
+        "forward",
+        "backward"
+      ],
+      "shape": []
+    },
+    {
+      "road_id": "market-center-middle-north",
+      "source_node": "market-middle-center",
+      "target_node": "market-north-center",
+      "kind": "secondary",
+      "directions": [
+        "forward",
+        "backward"
+      ],
+      "shape": []
+    },
+    {
+      "road_id": "market-east-south-middle",
+      "source_node": "market-south-east",
+      "target_node": "market-middle-east",
+      "kind": "residential",
+      "directions": [
+        "forward",
+        "backward"
+      ],
+      "shape": []
+    },
+    {
+      "road_id": "market-east-middle-north",
+      "source_node": "market-middle-east",
+      "target_node": "market-north-east",
+      "kind": "residential",
+      "directions": [
+        "forward",
+        "backward"
+      ],
+      "shape": []
+    },
+    {
+      "road_id": "market-stall-cut",
+      "source_node": "market-south-west",
+      "target_node": "market-middle-center",
+      "kind": "secondary",
+      "directions": [
+        "forward",
+        "backward"
+      ],
+      "shape": []
+    }
+  ]
+}
