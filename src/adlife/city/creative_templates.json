@@ -72,6 +72,24 @@
       "message": "A fictional music stream for synthetic commutes and late playlists.",
       "call_to_action": "Explore the fictional service",
       "disclosure": "Fictional creative for synthetic simulation only."
+    },
+    {
+      "template_id": "fictional-lantern-tea-v1",
+      "template_version": 1,
+      "product_name": "Lantern Tea Tin",
+      "product_category": "fictional evening tea",
+      "message": "A fictional tea tin for slow evenings in a synthetic market square.",
+      "call_to_action": "Explore the fictional tin",
+      "disclosure": "Fictional creative for synthetic simulation only."
+    },
+    {
+      "template_id": "fictional-night-tram-v1",
+      "template_version": 1,
+      "product_name": "Night Tram Pass",
+      "product_category": "fictional evening transit pass",
+      "message": "A fictional tram pass for late rides around a synthetic campus ring.",
+      "call_to_action": "Explore the fictional pass",
+      "disclosure": "Fictional creative for synthetic simulation only."
     }
   ]
 }
