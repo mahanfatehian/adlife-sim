@@ -2,6 +2,37 @@
 
 **See how fictional people react to an ad, and what an AI adds: a local simulation you run in a guided browser app or straight from the command line.**
 
+## Bring it up on a new computer
+
+These are the commands. Run them from a terminal. On Windows, PowerShell is enough after Git and uv are installed.
+
+1. Install [Git](https://git-scm.com/downloads) and [uv](https://docs.astral.sh/uv/getting-started/installation/). On Windows PowerShell, uv is:
+
+   ```powershell
+   powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+   ```
+
+   Close that terminal and open a new one so `uv` is on the path.
+
+2. Get the code and start the app:
+
+   ```bash
+   git clone https://github.com/mahanfatehian/adlife-sim.git
+   cd adlife-sim
+   uv sync
+   uv run adlife present
+   ```
+
+   `uv sync` needs a network once. It installs Python 3.11, 3.12, or 3.13 for you. After that, the first demonstration does not need a network or an API key.
+
+3. If a browser does not open, go to `http://127.0.0.1:8765/guide`. Leave the terminal open. Press Ctrl+C there to stop the app.
+
+4. In the app, click **New simulation**. On card **3 · The AI**, keep **Practice answers**. Click **Run simulation**. A few seconds later the story and the report are ready.
+
+If port 8765 is taken, start again with `uv run adlife present --port 9000` and open `http://127.0.0.1:9000/guide`.
+
+The frozen university snapshot is the `defense-ready` branch. A fresh clone follows `main`. Do not treat `defense-ready` as the branch these commands update.
+
 [![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13-blue)](https://www.python.org/)
 [![License: AGPL v3](https://img.shields.io/badge/license-AGPL--3.0--only-green)](LICENSE)
 [![Typing: strict](https://img.shields.io/badge/mypy-strict-brightgreen)](https://mypy.readthedocs.io/)
@@ -82,7 +113,7 @@ never written to a file or shown again.
 
 **What the app gives you:**
 
-- Ten fictional people profiles, eight fictional products, and five fictional towns to combine.
+- Twelve fictional people profiles, ten fictional products, and seven fictional towns to combine.
 - Live progress while the AI answers ("3 of 10 answered").
 - A story on an animated map that covers every simulated day, moment by moment, with the exact
   arithmetic one click away.
@@ -90,8 +121,9 @@ never written to a file or shown again.
 - Reproducible results: the same settings and seed give the same rules-only results, and
   every saved run replays offline without calling the AI.
 
-**The step-by-step [docs/user-guide.md](docs/user-guide.md) covers installing, every AI choice,
-the story, the report, and troubleshooting.** Developers can seed a running app with
+The step-by-step [docs/user-guide.md](docs/user-guide.md) covers installing, every AI choice,
+the story, the report, and troubleshooting. The blank-machine card is
+[docs/presentation.md](docs/presentation.md). Developers can seed a running app with
 ready-made runs using
 `uv run python scripts/demo_workspace.py --base-url http://127.0.0.1:8765`.
 
@@ -285,9 +317,9 @@ pack without network access; importing does not establish license or redistribut
 rights.
 
 `adlife city-catalog list` exposes a packaged, offline, content-addressed catalog. It
-contains exactly five bundled fictional fixtures and zero rights-reviewed real-city
+contains exactly seven bundled fictional fixtures and zero rights-reviewed real-city
 entries: `fictional-grid-v2`, `fictional-harbor-loop-v2`, `fictional-new-district-v2`,
-`fictional-old-town-v2`, and `fictional-river-junction-v2`. Selection verifies each immutable pack hash and its
+`fictional-old-town-v2`, `fictional-river-junction-v2`, `fictional-market-square-v2`, and `fictional-campus-ring-v2`. Selection verifies each immutable pack hash and its
 metadata before use. Use a packaged ID with `city` or `city-run`. `city-import` writes a
 local pack file but does not register it in this packaged CLI catalog. No command contacts
 a public tile server or geocoder, and a locally imported real-world pack is not
