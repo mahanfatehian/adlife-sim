@@ -50,9 +50,9 @@ Print a JSON validation result and exit 0 when valid; exit 2 with a diagnostic o
 
 List the packaged, integrity-verified city catalog. Selection is offline and
 content-addressed: every entry pins a v2 resource by canonical SHA-256 and matching
-metadata. The five shipped entries are `fictional-grid-v2`,
-`fictional-harbor-loop-v2`, `fictional-new-district-v2`, `fictional-old-town-v2`, and
-`fictional-river-junction-v2`; all have origin
+metadata. The seven shipped entries are `fictional-campus-ring-v2`, `fictional-grid-v2`,
+`fictional-harbor-loop-v2`, `fictional-market-square-v2`, `fictional-new-district-v2`,
+`fictional-old-town-v2`, and `fictional-river-junction-v2`; all have origin
 `fictional` and qualification `fictional-fixture`, and this release contains zero
 rights-reviewed real cities. `--search` applies case-insensitive local token matching to
 ID, display name, provider and dataset. No matches is a successful empty result. JSON mode
@@ -106,6 +106,13 @@ automatically.
 This command does not run or persist the advertising engine. Its minute-addressable
 frames model illustrative home/work/leisure travel on local roads; they are not
 traffic measurements or real-person predictions. See [city-pilot.md](city-pilot.md).
+
+## `adlife present [--workspace PATH] [--port N] [--open/--no-open] [--card-only]`
+
+Print the blank-machine presentation card, then start the same server as `adlife app`.
+`--card-only` prints the card and does not start the server. The card names the clone,
+`uv sync`, `uv run adlife present`, `http://127.0.0.1:8765/guide`, and the two clicks:
+New simulation, then Run simulation, with Practice answers. It does not install Git or uv.
 
 ## `adlife app [--workspace PATH] [--port N] [--open/--no-open] [--provider-origin ID=URL] [--provider-key-env ID=ENVIRONMENT_VARIABLE]`
 

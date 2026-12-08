@@ -136,7 +136,7 @@ uv run adlife app --provider-origin myai=https://api.example.com/v1 --provider-k
 The setup page has three cards and one button. Everything else uses tested defaults under
 **More options**.
 
-**1 · The ad**. Pick one of eight fictional products and where the ad appears (phone feed,
+**1 · The ad**. Pick one of ten fictional products and where the ad appears (phone feed,
 billboard, or both):
 
 | Product | What it is |
@@ -149,8 +149,10 @@ billboard, or both):
 | Pagewren Box | a book subscription |
 | Pulsefern Coach | a fitness app |
 | Humvale Stream | music streaming |
+| Lantern Tea Tin | evening tea |
+| Night Tram Pass | an evening tram pass |
 
-**Town**. Pick one of five fictional towns; a small preview shows its streets. Their streets
+**Town**. Pick one of seven fictional towns; a small preview shows its streets. Their streets
 decide where people live, work, and spend their free time:
 
 | Town | Character |
@@ -160,11 +162,13 @@ decide where people live, work, and spend their free time:
 | Fictional River Junction | arms meeting at a river crossing |
 | Fictional Old Town | a ring road, irregular lanes, and two bridges |
 | Fictional New District | a dense grid with diagonals, a park, and an industrial edge |
+| Fictional Market Square | a three-by-three market grid |
+| Fictional Campus Ring | a ring road with four spokes to a quad |
 
-**2 · The people**. Choose up to 30 people from ten fictional profiles. **Audience** offers
+**2 · The people**. Choose up to 30 people from twelve fictional profiles. **Audience** offers
 ready mixes: **Two contrasting groups** (four Lumo, who love new things, and four Veyra, who
-watch prices and distrust ads), **Two tech-fan groups**, and **All personas** (three of each
-profile). The rules use only each profile's interests and traits: names and life stories never
+watch prices and distrust ads), **Two tech-fan groups**, and **All personas** (two of each
+profile, 24 people). The rules use only each profile's interests and traits: names and life stories never
 change the rules-only results. The AI reads the whole profile (name, age, job, life story,
 personality type, interests, and traits) and answers as that person, so in a new run these can
 change the "with AI" results. Each life story is short and invented: daily life and hobbies,

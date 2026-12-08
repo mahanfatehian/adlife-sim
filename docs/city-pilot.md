@@ -14,9 +14,10 @@ uv run adlife city-catalog show fictional-grid-v2
 uv run adlife city --city-id fictional-grid-v2
 ```
 
-The packaged catalog contains five entries: `fictional-grid-v2`,
-`fictional-harbor-loop-v2`, `fictional-new-district-v2`, `fictional-old-town-v2`, and
-`fictional-river-junction-v2`. All five have origin
+The packaged catalog contains seven entries: `fictional-campus-ring-v2`,
+`fictional-grid-v2`, `fictional-harbor-loop-v2`, `fictional-market-square-v2`,
+`fictional-new-district-v2`, `fictional-old-town-v2`, and `fictional-river-junction-v2`.
+All seven have origin
 `fictional` and qualification `fictional-fixture`; none is a real city or rights-review
 claim. Catalog selection verifies each pack's canonical SHA-256 and public metadata before
 use. The CLI catalog reads packaged resources only, makes no network request, and accepts
