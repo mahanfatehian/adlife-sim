@@ -228,6 +228,8 @@ def test_persona_templates_endpoint_is_exact_stable_validated_and_query_free(
         "persona-008",
         "persona-009",
         "persona-010",
+        "persona-011",
+        "persona-012",
     ]
     assert response.content == repeated.content
     assert refused.status_code == 422
@@ -3160,8 +3162,10 @@ def test_catalog_and_creative_endpoints_are_complete_and_stably_ordered(
         item["city_id"] for item in cities["cities"]
     )
     assert [item["city_id"] for item in cities["cities"]] == [
+        "fictional-campus-ring-v2",
         "fictional-grid-v2",
         "fictional-harbor-loop-v2",
+        "fictional-market-square-v2",
         "fictional-new-district-v2",
         "fictional-old-town-v2",
         "fictional-river-junction-v2",

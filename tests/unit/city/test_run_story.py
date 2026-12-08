@@ -598,7 +598,7 @@ def test_personas_recognize_templates_and_name_people_through_the_context(saved)
     assert context.people["person-006"].number == 6
     hostile = saved("hostile").story
     persona = hostile.personas[0]
-    assert (persona.template_key, persona.color_index) == (None, 10)
+    assert (persona.template_key, persona.color_index) == (None, 12)
     assert persona.display_name == HOSTILE_PERSONA_NAME
     assert story_ref_context(hostile).people["person-001"].display_name == HOSTILE_PERSONA_NAME
 

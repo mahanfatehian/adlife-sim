@@ -210,7 +210,7 @@ def test_workspace_city_registry_public_contract_is_exact() -> None:
 
     _assert_terms_share_paragraph(
         readme,
-        "five",
+        "seven",
         "bundled",
         "fictional",
         "zero",

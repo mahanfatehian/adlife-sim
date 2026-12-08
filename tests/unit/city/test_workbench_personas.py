@@ -17,7 +17,7 @@ from pydantic import ValidationError
 from adlife.city.workbench_input import WorkbenchPersonaDraftV2
 from adlife.core.domain.serialization import canonical_json
 
-IDS = [f"persona-{index:03d}" for index in range(1, 11)]
+IDS = [f"persona-{index:03d}" for index in range(1, 13)]
 PERSONA_FIELDS = [
     "persona_id",
     "count",
@@ -106,8 +106,8 @@ def test_packaged_catalog_contains_ten_flat_validated_fictional_starting_points(
         assert template.count == 1
         assert len(canonical_json(template).encode("utf-8")) <= 3_072
         assert template == WorkbenchPersonaDraftV2.model_validate_json(json.dumps(item))
-    assert len({item.display_name for item in catalog.templates}) == 10
-    assert len({canonical_json(item.traits) for item in catalog.templates}) == 10
+    assert len({item.display_name for item in catalog.templates}) == 12
+    assert len({canonical_json(item.traits) for item in catalog.templates}) == 12
 
 
 # Prompt contract v3 sends a template's background to the AI as the life the person
@@ -376,7 +376,7 @@ def test_loader_byte_limit_is_inclusive_and_read_failure_is_value_free(tmp_path)
     exact = document + b" " * (32_768 - len(document))
     resource = tmp_path / "persona_templates.json"
     resource.write_bytes(exact)
-    assert len(module.load_persona_template_catalog(root=tmp_path).templates) == 10
+    assert len(module.load_persona_template_catalog(root=tmp_path).templates) == 12
     resource.write_bytes(exact + b" ")
     with pytest.raises(module.PersonaTemplateCatalogError, match="size"):
         module.load_persona_template_catalog(root=tmp_path)

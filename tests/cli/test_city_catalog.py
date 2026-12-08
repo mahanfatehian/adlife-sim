@@ -11,7 +11,9 @@ from adlife.cli.app import app
 
 
 def expected_entry() -> dict[str, object]:
-    return load_city_catalog().entries[0].model_dump(mode="json")
+    catalog = load_city_catalog()
+    grid = next(entry for entry in catalog.entries if entry.city_id == "fictional-grid-v2")
+    return grid.model_dump(mode="json")
 
 
 def expected_entries() -> list[dict[str, object]]:

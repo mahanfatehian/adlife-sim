@@ -39,6 +39,8 @@ TOWNS = (
     "fictional-river-junction-v2",
     "fictional-old-town-v2",
     "fictional-new-district-v2",
+    "fictional-market-square-v2",
+    "fictional-campus-ring-v2",
 )
 # Each town's billboard: a busy two-way road, facing the traffic that approaches it.
 BILLBOARDS = {
@@ -47,6 +49,8 @@ BILLBOARDS = {
     "fictional-river-junction-v2": ("junction-south-arm", "forward", 0),
     "fictional-old-town-v2": ("old-bridge", "forward", 9),
     "fictional-new-district-v2": ("street-3-de", "backward", 90),
+    "fictional-market-square-v2": ("market-middle-west-center", "forward", 270),
+    "fictional-campus-ring-v2": ("campus-arc-north", "forward", 270),
 }
 PERSONA_KEYS = (
     "lumo",
@@ -59,6 +63,8 @@ PERSONA_KEYS = (
     "tavi",
     "selun",
     "halvi",
+    "mira",
+    "soren",
 )
 JOB_PATH = re.compile(r"/guide/jobs/(job-[0-9a-f]{32})\?lang=(en|de|fa)$")
 SHAPES = ("circle", "square", "triangle", "diamond")
@@ -186,7 +192,7 @@ def test_the_town_picker_offers_every_packaged_town_with_a_street_preview(
         expect(section).to_be_visible()
         expect(section.locator("#town-title")).to_have_text(_say("setup.town.title", language))
         towns = page.locator("#town-list [role='radio']")
-        expect(towns).to_have_count(5)
+        expect(towns).to_have_count(7)
         assert towns.evaluate_all("items => items.map(item => item.dataset.value)") == list(TOWNS)
         expect(towns.locator(".setup-town__name")).to_have_text(
             [_say(f"city.{city_id}", language) for city_id in TOWNS]
@@ -264,7 +270,7 @@ def test_ten_personas_all_preset_and_a_billboard_study_in_the_old_town(
         posted = _posted_drafts(page)
         page.goto(f"{base_url}/guide/new?lang=en")
         rows = page.locator("#people-list > li")
-        expect(rows).to_have_count(10)
+        expect(rows).to_have_count(12)
         expect(rows.locator(".setup-person__name")).to_have_text(
             [_say(f"persona.{key}.name") for key in PERSONA_KEYS]
         )
@@ -277,15 +283,15 @@ def test_ten_personas_all_preset_and_a_billboard_study_in_the_old_town(
                 "marks => marks.map(mark => mark.className)"
             )
         ]
-        assert len({slot for slot, _shape in looks}) == 10
+        assert len({slot for slot, _shape in looks}) == 12
         # The default audience stays the rehearsed two contrasting groups.
         expect(page.locator("#people-total")).to_have_text(_say("setup.people.total", count=8))
 
         preset = page.get_by_role("radio", name=_say("setup.people.preset.all"))
         preset.click()
         expect(preset).to_have_attribute("aria-checked", "true")
-        expect(page.locator("#people-total")).to_have_text(_say("setup.people.total", count=30))
-        expect(rows.locator("output")).to_have_text(["3"] * 10)
+        expect(page.locator("#people-total")).to_have_text(_say("setup.people.total", count=24))
+        expect(rows.locator("output")).to_have_text(["2"] * 12)
 
         page.locator("#town-list [data-value='fictional-old-town-v2']").click()
         page.locator("#ad-where [data-value='billboard']").click()
@@ -312,7 +318,7 @@ def test_ten_personas_all_preset_and_a_billboard_study_in_the_old_town(
         ]
         assert billboard, "the old-town billboard is passed and seen"
         legend = page.locator("#story-legend-list > li")
-        expect(legend).to_have_count(10)
+        expect(legend).to_have_count(12)
         story_looks = [
             _mark_look(name)
             for name in legend.locator(".g-mark").evaluate_all(
@@ -335,7 +341,7 @@ def test_eight_products_aim_at_their_own_interests() -> None:
         / "guide-setup.js"
     ).read_text(encoding="utf-8")
     templates = [template.template_id for template in load_creative_template_catalog().templates]
-    assert len(templates) == 8
+    assert len(templates) == 10
     interests = {
         key.removeprefix("interest.") for key in CATALOGS["en"] if key.startswith("interest.")
     }
@@ -371,7 +377,7 @@ def test_a_failed_town_listing_falls_back_to_the_grid(tmp_path: Path, browser: B
             ),
         )
         page.goto(f"{base_url}/guide/new?lang=en")
-        expect(page.locator("#people-list > li")).to_have_count(10)
+        expect(page.locator("#people-list > li")).to_have_count(12)
         expect(page.locator("#setup-town")).to_be_hidden()
         expect(page.locator("#setup-summary")).to_contain_text(_say("city.fictional-grid-v2"))
         page.locator("#ad-where [data-value='billboard']").click()

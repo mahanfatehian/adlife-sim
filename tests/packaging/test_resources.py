@@ -55,6 +55,8 @@ def test_fictional_persona_templates_load_through_importlib() -> None:
         "persona-008",
         "persona-009",
         "persona-010",
+        "persona-011",
+        "persona-012",
     ]
     assert all(item.fictional is True for item in catalog.templates)
 
@@ -69,6 +71,8 @@ def test_all_fictional_city_and_creative_choices_load_through_importlib() -> Non
         "catalog/fictional-new-district-v2.json",
         "catalog/fictional-old-town-v2.json",
         "catalog/fictional-river-junction-v2.json",
+        "catalog/fictional-market-square-v2.json",
+        "catalog/fictional-campus-ring-v2.json",
         "catalog.json",
         "creative_templates.json",
     ):
@@ -78,8 +82,10 @@ def test_all_fictional_city_and_creative_choices_load_through_importlib() -> Non
     from adlife.city.workbench_creatives import load_creative_template_catalog
 
     assert [city.entry.city_id for city in load_verified_catalog_cities()] == [
+        "fictional-campus-ring-v2",
         "fictional-grid-v2",
         "fictional-harbor-loop-v2",
+        "fictional-market-square-v2",
         "fictional-new-district-v2",
         "fictional-old-town-v2",
         "fictional-river-junction-v2",
@@ -92,7 +98,9 @@ def test_all_fictional_city_and_creative_choices_load_through_importlib() -> Non
         "fictional-device-launch-v1",
         "fictional-fitness-app-v1",
         "fictional-home-delivery-v1",
+        "fictional-lantern-tea-v1",
         "fictional-music-stream-v1",
+        "fictional-night-tram-v1",
     ]
 
 

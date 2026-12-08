@@ -46,8 +46,10 @@ def test_smoke_requires_the_exact_packaged_fictional_city_set() -> None:
                 "pack_schema_version": 2,
             }
             for city_id in (
+                "fictional-campus-ring-v2",
                 "fictional-grid-v2",
                 "fictional-harbor-loop-v2",
+                "fictional-market-square-v2",
                 "fictional-new-district-v2",
                 "fictional-old-town-v2",
                 "fictional-river-junction-v2",
@@ -2688,8 +2690,10 @@ def test_smoke_exercises_verified_catalog_run_and_replay(
                         "pack_schema_version": 2,
                     }
                     for city_id in (
+                        "fictional-campus-ring-v2",
                         "fictional-grid-v2",
                         "fictional-harbor-loop-v2",
+                        "fictional-market-square-v2",
                         "fictional-new-district-v2",
                         "fictional-old-town-v2",
                         "fictional-river-junction-v2",

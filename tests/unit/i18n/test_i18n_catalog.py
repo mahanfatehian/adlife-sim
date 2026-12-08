@@ -133,6 +133,8 @@ PERSONA_KEYS = {
     "persona-008": "tavi",
     "persona-009": "selun",
     "persona-010": "halvi",
+    "persona-011": "mira",
+    "persona-012": "soren",
 }
 
 
@@ -204,7 +206,7 @@ def test_english_catalog_is_the_normative_appendix_a_key_set() -> None:
     # box, the reaction glossary line and the names and feelings limits. Inner thoughts add
     # six: the setup's title, help and cost lines, and the story's title, other-languages
     # toggle and note.
-    assert len(english.message_keys()) == 571
+    assert len(english.message_keys()) == 581
     assert english.text("progress.title.done") == "Simulation finished"
     assert english.text("progress.answered", resolved=3, total=10) == "3 of 10 answered"
     assert english.text("common.app") == "AdLife Lab"

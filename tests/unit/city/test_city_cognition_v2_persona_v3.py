@@ -700,7 +700,7 @@ def test_every_packaged_persona_template_becomes_a_v3_persona_card() -> None:
     context, mobility, baseline = _dense_evidence(agent_count=1)
     agent = context.agents[0]
     templates = load_persona_template_catalog().templates
-    assert len(templates) == 10
+    assert len(templates) == 12
     for template in templates:
         profile = domain.CityCognitionPersonProfileV1(
             schema_version=1,

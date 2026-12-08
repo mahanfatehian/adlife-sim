@@ -145,8 +145,10 @@ def test_wheel_carries_verified_fictional_city_catalog(built_wheel: Path) -> Non
     assert "adlife/city/catalog.json" in names
     catalog = parse_city_catalog_json(catalog_bytes)
     assert [entry.city_id for entry in catalog.entries] == [
+        "fictional-campus-ring-v2",
         "fictional-grid-v2",
         "fictional-harbor-loop-v2",
+        "fictional-market-square-v2",
         "fictional-new-district-v2",
         "fictional-old-town-v2",
         "fictional-river-junction-v2",
@@ -183,6 +185,8 @@ def test_exact_installed_wheel_loads_fictional_personas_offline_outside_checkout
         "persona-008",
         "persona-009",
         "persona-010",
+        "persona-011",
+        "persona-012",
     ]
     scratch = tmp_path / "persona-clean-room"
     scratch.mkdir()
@@ -220,6 +224,8 @@ def test_exact_installed_wheel_loads_fictional_personas_offline_outside_checkout
         "persona-008",
         "persona-009",
         "persona-010",
+        "persona-011",
+        "persona-012",
     ]
     assert guard.with_name(smoke_release._NETWORK_GUARD_LOG).is_file()
 

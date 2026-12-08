@@ -210,12 +210,14 @@ def test_catalog_version_dispatch_fails_closed(version: object) -> None:
         parse_city_catalog_json(json.dumps(document))
 
 
-def test_packaged_catalog_contains_exactly_five_explicit_fictional_v2_fixtures() -> None:
+def test_packaged_catalog_contains_exactly_seven_explicit_fictional_v2_fixtures() -> None:
     catalog = load_city_catalog()
-    assert catalog.issued_on == "2026-10-21"
+    assert catalog.issued_on == "2026-12-07"
     assert [entry.city_id for entry in catalog.entries] == [
+        "fictional-campus-ring-v2",
         "fictional-grid-v2",
         "fictional-harbor-loop-v2",
+        "fictional-market-square-v2",
         "fictional-new-district-v2",
         "fictional-old-town-v2",
         "fictional-river-junction-v2",
@@ -226,10 +228,10 @@ def test_packaged_catalog_contains_exactly_five_explicit_fictional_v2_fixtures()
         entry.reviewer_role is None and entry.reviewed_on is None for entry in catalog.entries
     )
     assert all(
-        date.fromisoformat(entry.source.published_on) <= date(2026, 10, 21)
+        date.fromisoformat(entry.source.published_on) <= date(2026, 12, 7)
         for entry in catalog.entries
     )
-    assert len({entry.pack_sha256 for entry in catalog.entries}) == 5
+    assert len({entry.pack_sha256 for entry in catalog.entries}) == 7
 
     entry = next(item for item in catalog.entries if item.city_id == "fictional-grid-v2")
     pack = select_catalog_city("fictional-grid-v2")
@@ -244,10 +246,25 @@ def test_packaged_catalog_contains_exactly_five_explicit_fictional_v2_fixtures()
         select_catalog_city("unknown-city")
 
 
+def test_the_two_new_towns_keep_a_cut_that_the_grid_does_not_have() -> None:
+    market = select_catalog_city("fictional-market-square-v2")
+    campus = select_catalog_city("fictional-campus-ring-v2")
+    market_roads = {road.road_id for road in market.roads}
+    campus_roads = {road.road_id for road in campus.roads}
+
+    assert "market-stall-cut" in market_roads
+    assert "campus-quad-cut" in campus_roads
+    assert len(market.nodes) == 9 and len(market.roads) == 13
+    assert len(campus.nodes) == 9 and len(campus.roads) == 13
+    assert market.fingerprint != campus.fingerprint
+    assert "not a real city" in " ".join(market.known_omissions).lower()
+    assert "not a real city" in " ".join(campus.known_omissions).lower()
+
+
 def test_packaged_fictional_city_packs_are_distinct_connected_and_honest() -> None:
     verified = load_verified_catalog_cities()
 
-    assert len({city.pack.bounds for city in verified}) == 5
+    assert len({city.pack.bounds for city in verified}) == 7
     topology_signatures: set[tuple[int, int, tuple[int, ...]]] = set()
     for city in verified:
         pack = city.pack
@@ -283,7 +300,7 @@ def test_packaged_fictional_city_packs_are_distinct_connected_and_honest() -> No
         assert city.entry.coverage == pack.bounds
         assert city.entry.pack_sha256 == pack.fingerprint
 
-    assert len(topology_signatures) == 5
+    assert len(topology_signatures) == 7
 
 
 def test_default_catalog_apis_share_one_lazy_verified_snapshot(
@@ -307,7 +324,7 @@ def test_default_catalog_apis_share_one_lazy_verified_snapshot(
     finally:
         catalog_module._default_catalog_snapshot.cache_clear()
 
-    assert labels == ["index", *["pack resource"] * 5]
+    assert labels == ["index", *["pack resource"] * 7]
     assert isinstance(verified[0], VerifiedCatalogCity)
     assert catalog.entries == tuple(city.entry for city in verified)
     assert selected is verified[0].pack
