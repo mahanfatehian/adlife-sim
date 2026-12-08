@@ -1,0 +1,219 @@
+{
+  "schema_version": 2,
+  "city_id": "fictional-campus-ring-v2",
+  "name": "Fictional Campus Ring V2",
+  "time_zone": "Etc/UTC",
+  "source": {
+    "provider": "AdLife Fictional Cartography",
+    "dataset": "Bundled fictional campus ring",
+    "version": "2.0.0",
+    "published_on": "2026-12-07",
+    "source_sha256": "004bb71f79b0592832c64c9dbff40cb3952ab2cca4639cecb7c8237d5f2dfcf9",
+    "source_url": "https://example.org/fictional-campus-ring",
+    "license": "CC0-1.0",
+    "attribution": "Fictional campus-ring streets; not real map data"
+  },
+  "bounds": {
+    "west": 4.0,
+    "south": 0.19,
+    "east": 4.1,
+    "north": 0.27
+  },
+  "known_omissions": [
+    "No measured traffic, population, land use, or resident calibration",
+    "No turn restrictions or time-dependent access",
+    "Synthetic geometry; not a real city"
+  ],
+  "nodes": [
+    {
+      "node_id": "campus-west",
+      "longitude": 4.0,
+      "latitude": 0.23
+    },
+    {
+      "node_id": "campus-northwest",
+      "longitude": 4.02,
+      "latitude": 0.26
+    },
+    {
+      "node_id": "campus-north",
+      "longitude": 4.05,
+      "latitude": 0.27
+    },
+    {
+      "node_id": "campus-northeast",
+      "longitude": 4.08,
+      "latitude": 0.26
+    },
+    {
+      "node_id": "campus-east",
+      "longitude": 4.1,
+      "latitude": 0.23
+    },
+    {
+      "node_id": "campus-southeast",
+      "longitude": 4.08,
+      "latitude": 0.2
+    },
+    {
+      "node_id": "campus-south",
+      "longitude": 4.05,
+      "latitude": 0.19
+    },
+    {
+      "node_id": "campus-southwest",
+      "longitude": 4.02,
+      "latitude": 0.2
+    },
+    {
+      "node_id": "campus-quad",
+      "longitude": 4.05,
+      "latitude": 0.23
+    }
+  ],
+  "roads": [
+    {
+      "road_id": "campus-arc-west",
+      "source_node": "campus-west",
+      "target_node": "campus-northwest",
+      "kind": "secondary",
+      "directions": [
+        "forward",
+        "backward"
+      ],
+      "shape": []
+    },
+    {
+      "road_id": "campus-arc-northwest",
+      "source_node": "campus-northwest",
+      "target_node": "campus-north",
+      "kind": "secondary",
+      "directions": [
+        "forward",
+        "backward"
+      ],
+      "shape": []
+    },
+    {
+      "road_id": "campus-arc-north",
+      "source_node": "campus-north",
+      "target_node": "campus-northeast",
+      "kind": "primary",
+      "directions": [
+        "forward",
+        "backward"
+      ],
+      "shape": []
+    },
+    {
+      "road_id": "campus-arc-northeast",
+      "source_node": "campus-northeast",
+      "target_node": "campus-east",
+      "kind": "secondary",
+      "directions": [
+        "forward",
+        "backward"
+      ],
+      "shape": []
+    },
+    {
+      "road_id": "campus-arc-east",
+      "source_node": "campus-east",
+      "target_node": "campus-southeast",
+      "kind": "secondary",
+      "directions": [
+        "forward",
+        "backward"
+      ],
+      "shape": []
+    },
+    {
+      "road_id": "campus-arc-southeast",
+      "source_node": "campus-southeast",
+      "target_node": "campus-south",
+      "kind": "secondary",
+      "directions": [
+        "forward",
+        "backward"
+      ],
+      "shape": []
+    },
+    {
+      "road_id": "campus-arc-south",
+      "source_node": "campus-south",
+      "target_node": "campus-southwest",
+      "kind": "primary",
+      "directions": [
+        "forward",
+        "backward"
+      ],
+      "shape": []
+    },
+    {
+      "road_id": "campus-arc-southwest",
+      "source_node": "campus-southwest",
+      "target_node": "campus-west",
+      "kind": "secondary",
+      "directions": [
+        "forward",
+        "backward"
+      ],
+      "shape": []
+    },
+    {
+      "road_id": "campus-spoke-north",
+      "source_node": "campus-quad",
+      "target_node": "campus-north",
+      "kind": "residential",
+      "directions": [
+        "forward",
+        "backward"
+      ],
+      "shape": []
+    },
+    {
+      "road_id": "campus-spoke-south",
+      "source_node": "campus-quad",
+      "target_node": "campus-south",
+      "kind": "residential",
+      "directions": [
+        "forward",
+        "backward"
+      ],
+      "shape": []
+    },
+    {
+      "road_id": "campus-spoke-east",
+      "source_node": "campus-quad",
+      "target_node": "campus-east",
+      "kind": "residential",
+      "directions": [
+        "forward",
+        "backward"
+      ],
+      "shape": []
+    },
+    {
+      "road_id": "campus-spoke-west",
+      "source_node": "campus-quad",
+      "target_node": "campus-west",
+      "kind": "residential",
+      "directions": [
+        "forward",
+        "backward"
+      ],
+      "shape": []
+    },
+    {
+      "road_id": "campus-quad-cut",
+      "source_node": "campus-northwest",
+      "target_node": "campus-southeast",
+      "kind": "secondary",
+      "directions": [
+        "forward",
+        "backward"
+      ],
+      "shape": []
+    }
+  ]
+}
