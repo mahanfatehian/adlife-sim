@@ -42,6 +42,8 @@ const TOWN_ORDER = Object.freeze([
   "fictional-river-junction-v2",
   "fictional-old-town-v2",
   "fictional-new-district-v2",
+  "fictional-market-square-v2",
+  "fictional-campus-ring-v2",
 ]);
 const CAMPAIGN_ID = "fictional-launch";
 const DEFAULT_PRODUCT = "fictional-device-launch-v1";
@@ -54,6 +56,8 @@ const PRODUCTS = Object.freeze({
   "fictional-book-box-v1": Object.freeze({ key: "books", interests: ["books", "leisure"] }),
   "fictional-fitness-app-v1": Object.freeze({ key: "fitness", interests: ["cooking", "technology"] }),
   "fictional-music-stream-v1": Object.freeze({ key: "music", interests: ["commuting", "music"] }),
+  "fictional-lantern-tea-v1": Object.freeze({ key: "tea", interests: ["cooking", "food"] }),
+  "fictional-night-tram-v1": Object.freeze({ key: "tram", interests: ["commuting", "leisure"] }),
 });
 const PERSONA_KEYS = Object.freeze({
   "persona-001": "lumo",
@@ -66,11 +70,13 @@ const PERSONA_KEYS = Object.freeze({
   "persona-008": "tavi",
   "persona-009": "selun",
   "persona-010": "halvi",
+  "persona-011": "mira",
+  "persona-012": "soren",
 });
 const PRESETS = Object.freeze({
   contrast: Object.freeze({ "persona-001": 4, "persona-002": 4 }),
   classic: Object.freeze({ "persona-001": 4, "persona-004": 4 }),
-  all: Object.freeze(Object.fromEntries(Object.keys(PERSONA_KEYS).map((id) => [id, 3]))),
+  all: Object.freeze(Object.fromEntries(Object.keys(PERSONA_KEYS).map((id) => [id, 2]))),
 });
 // Ten persona colours; a mark's shape is its colour index % 4 (as on the story map).
 const MARK_SHAPES = ["circle", "square", "triangle", "diamond"];
@@ -123,6 +129,18 @@ const ROADSIDE = Object.freeze({
     travel_direction: "backward",
     side: "right",
     orientation_degrees: 90,
+  }),
+  "fictional-market-square-v2": Object.freeze({
+    road_id: "market-middle-west-center",
+    travel_direction: "forward",
+    side: "right",
+    orientation_degrees: 270,
+  }),
+  "fictional-campus-ring-v2": Object.freeze({
+    road_id: "campus-arc-north",
+    travel_direction: "forward",
+    side: "right",
+    orientation_degrees: 270,
   }),
 });
 const ROADSIDE_START = 420;
