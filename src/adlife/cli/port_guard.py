@@ -36,3 +36,17 @@ def presentation_guide_url(port: int) -> str:
         raise ValueError("port must be between 1 and 65535")
     return f"http://127.0.0.1:{port}/guide"
 
+
+def presentation_port_message(port: int) -> str:
+    """Tell the operator the exact command when the chosen port is already taken."""
+    fallback = next_free_loopback_port(port)
+    if fallback is None:
+        return (
+            f"port {port} is already in use, and the next {_FALLBACK_SPAN} ports are taken too. "
+            "Pick another port with --port."
+        )
+    return (
+        f"port {port} is already in use. "
+        f"Start again with --port {fallback} and open {presentation_guide_url(fallback)}."
+    )
+
