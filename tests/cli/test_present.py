@@ -33,6 +33,10 @@ def test_present_starts_the_same_app_when_the_card_is_not_enough(
         started.append((workspace, port, open_browser))
 
     monkeypatch.setattr("adlife.cli.commands.present.start_app", fake_start)
+    monkeypatch.setattr(
+        "adlife.cli.port_guard.loopback_port_is_taken",
+        lambda port: False,
+    )
     result = CliRunner().invoke(
         app,
         ["present", "--no-open", "--port", "9000", "--workspace", str(tmp_path)],
@@ -40,3 +44,21 @@ def test_present_starts_the_same_app_when_the_card_is_not_enough(
 
     assert result.exit_code == 0
     assert started == [(tmp_path, 9000, False)]
+
+
+def test_present_names_another_port_and_does_not_start_when_the_port_is_taken(
+    tmp_path: Path, monkeypatch
+) -> None:
+    started: list[int] = []
+
+    monkeypatch.setattr("adlife.cli.port_guard.loopback_port_is_taken", lambda port: port == 8765)
+    monkeypatch.setattr(
+        "adlife.cli.commands.present.start_app",
+        lambda **kwargs: started.append(kwargs["port"]),
+    )
+    result = CliRunner().invoke(app, ["present", "--no-open", "--workspace", str(tmp_path)])
+
+    assert result.exit_code == 3
+    assert "port 8765 is already in use" in result.output
+    assert "--port 8766" in result.output
+    assert started == []
