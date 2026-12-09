@@ -233,6 +233,21 @@ def test_install_guide_routes_adds_exactly_the_guide_get_routes() -> None:
         assert route.include_in_schema is (route.path == "/api/runs/{run_id}/story")
 
 
+def test_the_pair_route_refuses_an_unsafe_id_without_echoing_it(client: TestClient) -> None:
+    response = client.get("/guide/pair/Not-Valid/guide-default")
+    assert response.status_code == 404
+    assert "Not-Valid" not in response.text
+    assert response.headers["content-type"].startswith("text/html")
+    refused = client.get(f"/guide/pair/{STORY_RUN}/{OLDER_RUN}?lang=en")
+    assert refused.status_code == 200
+    assert "schema" in refused.text
+    assert "This is a fictional simulator. It is not a launch." in refused.text
+    assert "onclick=" not in refused.text
+    extra = client.get(f"/guide/pair/{STORY_RUN}/{OLDER_RUN}?lang=en&extra=1")
+    assert extra.status_code == 422
+    assert extra.json()["error"]["code"] == "invalid-query"
+
+
 def test_the_workbench_app_serves_the_guide_routes(client: TestClient) -> None:
     paths = {route.path for route in client.app.routes if isinstance(route, APIRoute)}  # type: ignore[attr-defined]
     assert set(GUIDE_ROUTE_PATHS) <= paths
