@@ -50,3 +50,10 @@ def presentation_port_message(port: int) -> str:
         f"Start again with --port {fallback} and open {presentation_guide_url(fallback)}."
     )
 
+
+def presentation_catalog_detail(towns: int, products: int, people: int, *, ready: bool) -> str:
+    """The doctor line for the packaged presentation choices."""
+    if not ready:
+        return "packaged presentation choices are incomplete"
+    return f"{towns} towns, {products} products, {people} people"
+
