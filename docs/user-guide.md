@@ -317,6 +317,7 @@ overwrite that file. The full command contract is in
 | You see | What to do |
 | --- | --- |
 | The address is "not allowed" | Use the service's https address, or `127.0.0.1` with a port for a server on this computer. |
+| `adlife present` says the port is already in use | Run the `--port` command it prints, then open the address it prints. |
 | "Not connected: the service could not be reached safely." | Turn off any VPN "fake IP" mode or proxy, check the internet connection, then test again. |
 | "Not connected: the service refused the key." | Check the key and the account balance, paste the key again, then test again. |
 | "Not connected: no answer in time." | Test again; if it keeps happening, use practice answers. |
