@@ -216,7 +216,7 @@ def _tamper(artifact: Path) -> bytes:
 # --- routes ------------------------------------------------------------------------------
 
 
-def test_install_guide_routes_adds_exactly_the_eight_get_routes() -> None:
+def test_install_guide_routes_adds_exactly_the_guide_get_routes() -> None:
     app = FastAPI()
     before = {route.path for route in app.routes if isinstance(route, APIRoute)}
     install_guide_routes(
@@ -227,7 +227,7 @@ def test_install_guide_routes_adds_exactly_the_eight_get_routes() -> None:
         route for route in app.routes if isinstance(route, APIRoute) and route.path not in before
     ]
     assert [route.path for route in added] == list(GUIDE_ROUTE_PATHS)
-    assert len(GUIDE_ROUTE_PATHS) == 8
+    assert len(GUIDE_ROUTE_PATHS) == 9
     for route in added:
         assert route.methods == {"GET"}, route.path
         assert route.include_in_schema is (route.path == "/api/runs/{run_id}/story")

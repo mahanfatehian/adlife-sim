@@ -1,0 +1,74 @@
+{% extends "base.html.j2" %}
+{% block main %}
+<div class="setup-page setup-pair-sheet">
+  <section class="g-card" aria-labelledby="pair-title">
+    <p class="g-eyebrow">{{ tr("common.guide") }}</p>
+    <h1 id="pair-title" class="g-title">{{ tr("pair.title") }}</h1>
+    <p class="g-lead">{{ tr("pair.lead") }}</p>
+    <ul class="setup-pair-notes">
+      <li>{{ tr("pair.disclosure.fictional") }}</li>
+      <li>{{ tr("pair.disclosure.counts") }}</li>
+      <li>{{ tr("pair.disclosure.difference") }}</li>
+    </ul>
+    <p><a class="g-btn g-btn--secondary" href="/guide?lang={{ lang }}">{{ tr("pair.back") }}</a></p>
+  </section>
+
+  <div class="setup-pair-columns">
+    <section class="g-card" aria-labelledby="pair-left-heading">
+      <h2 id="pair-left-heading" class="g-section-title">{{ tr("pair.left_heading") }}</h2>
+      <table class="setup-pair-facts">
+        <tr><th>{{ tr("pair.run") }}</th><td><bdi dir="ltr">{{ pair_left.run_id }}</bdi></td></tr>
+        <tr><th>{{ tr("pair.town") }}</th><td><bdi dir="ltr">{{ pair_left.city_id }}</bdi></td></tr>
+        <tr><th>{{ tr("pair.product") }}</th><td>{% if pair_left.scenario_id %}<bdi dir="ltr">{{ pair_left.scenario_id }}</bdi>{% else %}{{ tr("pair.product_missing") }}{% endif %}</td></tr>
+        <tr><th>{{ tr("pair.seed") }}</th><td><bdi dir="ltr">{{ pair_left.seed }}</bdi></td></tr>
+        <tr><th>{{ tr("pair.days") }}</th><td>{{ pair_left.days }}</td></tr>
+        <tr><th>{{ tr("pair.people") }}</th><td>{{ pair_left.agent_count }}</td></tr>
+        <tr><th>{{ tr("pair.mode") }}</th><td>{{ pair_left.mode_label }}</td></tr>
+        <tr><th>{{ tr("pair.schema") }}</th><td>{{ pair_left.schema_version }}</td></tr>
+      </table>
+    </section>
+    <section class="g-card" aria-labelledby="pair-right-heading">
+      <h2 id="pair-right-heading" class="g-section-title">{{ tr("pair.right_heading") }}</h2>
+      <table class="setup-pair-facts">
+        <tr><th>{{ tr("pair.run") }}</th><td><bdi dir="ltr">{{ pair_right.run_id }}</bdi></td></tr>
+        <tr><th>{{ tr("pair.town") }}</th><td><bdi dir="ltr">{{ pair_right.city_id }}</bdi></td></tr>
+        <tr><th>{{ tr("pair.product") }}</th><td>{% if pair_right.scenario_id %}<bdi dir="ltr">{{ pair_right.scenario_id }}</bdi>{% else %}{{ tr("pair.product_missing") }}{% endif %}</td></tr>
+        <tr><th>{{ tr("pair.seed") }}</th><td><bdi dir="ltr">{{ pair_right.seed }}</bdi></td></tr>
+        <tr><th>{{ tr("pair.days") }}</th><td>{{ pair_right.days }}</td></tr>
+        <tr><th>{{ tr("pair.people") }}</th><td>{{ pair_right.agent_count }}</td></tr>
+        <tr><th>{{ tr("pair.mode") }}</th><td>{{ pair_right.mode_label }}</td></tr>
+        <tr><th>{{ tr("pair.schema") }}</th><td>{{ pair_right.schema_version }}</td></tr>
+      </table>
+    </section>
+  </div>
+
+  {% if pair_comparable %}
+  <section class="g-card" aria-labelledby="pair-delta-heading">
+    <h2 id="pair-delta-heading" class="g-section-title">{{ tr("pair.delta_title") }}</h2>
+    <p>{{ tr("pair.comparable") }}</p>
+    <p>{{ tr("pair.delta.right_minus_left") }} {{ tr("pair.delta.notice_not_better") }}</p>
+    <ul class="setup-pair-deltas">
+      <li>{{ tr("pair.delta.opportunity") }}: <bdi dir="ltr">{{ pair_deltas.opportunity_count }}</bdi>. {{ tr("pair.delta.right_minus_left") }} {{ tr("pair.delta.notice_not_better") }}</li>
+      <li>{{ tr("pair.delta.impression") }}: <bdi dir="ltr">{{ pair_deltas.impression_count }}</bdi>. {{ tr("pair.delta.right_minus_left") }} {{ tr("pair.delta.notice_not_better") }}</li>
+      <li>{{ tr("pair.delta.noticed") }}: <bdi dir="ltr">{{ pair_deltas.noticed_count }}</bdi>. {{ tr("pair.delta.right_minus_left") }} {{ tr("pair.delta.notice_not_better") }}</li>
+      <li>{{ tr("pair.delta.response") }}: <bdi dir="ltr">{{ pair_deltas.response_count }}</bdi>. {{ tr("pair.delta.right_minus_left") }} {{ tr("pair.delta.notice_not_better") }}</li>
+    </ul>
+    <h3 class="g-section-title">{{ tr("pair.counts_title") }}</h3>
+    <p>{{ tr("pair.opportunity") }}: <bdi dir="ltr">{{ pair_left.opportunity_count }}</bdi> / <bdi dir="ltr">{{ pair_right.opportunity_count }}</bdi></p>
+    <p>{{ tr("pair.impression") }}: <bdi dir="ltr">{{ pair_left.impression_count }}</bdi> / <bdi dir="ltr">{{ pair_right.impression_count }}</bdi></p>
+    <p>{{ tr("pair.noticed") }}: <bdi dir="ltr">{{ pair_left.noticed_count }}</bdi> / <bdi dir="ltr">{{ pair_right.noticed_count }}</bdi></p>
+    <p>{{ tr("pair.response") }}: <bdi dir="ltr">{{ pair_left.response_count }}</bdi> / <bdi dir="ltr">{{ pair_right.response_count }}</bdi></p>
+  </section>
+  {% else %}
+  <section class="g-card" aria-labelledby="pair-reason-heading">
+    <h2 id="pair-reason-heading" class="g-section-title">{{ tr("pair.reasons_title") }}</h2>
+    <p>{{ tr("pair.refused") }}</p>
+    <ul>
+      {% for reason in pair_reasons %}
+      <li><code>{{ reason.code }}</code> {{ tr(reason.key) }}</li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

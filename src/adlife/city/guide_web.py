@@ -1,6 +1,6 @@
 """The guided presenter experience under ``/guide``: start, setup, progress, story, report.
 
-:func:`install_guide_routes` adds exactly eight GET routes to the local workbench app.
+:func:`install_guide_routes` adds exactly nine GET routes to the local workbench app.
 Pages are packaged Jinja templates translated on the server (``?lang=en|de|fa`` is the
 only query a page accepts), so nothing flashes in the wrong language; data-dependent
 content is built in the browser from the same catalog bytes served here. The story API
@@ -28,6 +28,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import HTMLResponse, JSONResponse, Response
 from jinja2 import Environment, FunctionLoader, StrictUndefined
 
+from adlife.city.pair_sheet import PairRunFacts, PairSheet, pair_sheet
 from adlife.city.run_store import StoredCityRun
 from adlife.city.run_story import (
     RunStoryTooLarge,
@@ -59,6 +60,7 @@ GUIDE_ROUTE_PATHS: Final = (
     "/guide/runs/{run_id}",
     "/guide/runs/{run_id}/report",
     "/guide/runs/{run_id}/report/download",
+    "/guide/pair/{left}/{right}",
     "/guide/assets/{asset_name}",
     "/api/runs/{run_id}/story",
 )
@@ -69,6 +71,7 @@ GUIDE_TEMPLATES: Final = (
     "new.html.j2",
     "job.html.j2",
     "story.html.j2",
+    "pair.html.j2",
 )
 GUIDE_STATIC_ASSETS: Final[Mapping[str, str]] = {
     "guide.css": "text/css; charset=utf-8",
@@ -93,6 +96,29 @@ MAX_GUIDE_ASSET_BYTES: Final = 262_144
 STORY_CACHE_SIZE: Final = 8
 
 _JOB_ID: Final = re.compile(r"^job-[0-9a-f]{32}$")
+PAIR_REASON_KEYS: Final[Mapping[str, str]] = {
+    "schema": "pair.reason.schema",
+    "city": "pair.reason.city",
+    "scenario": "pair.reason.scenario",
+    "seed": "pair.reason.seed",
+    "days": "pair.reason.days",
+    "people": "pair.reason.people",
+    "same-run": "pair.reason.same-run",
+    "same-mode": "pair.reason.same-mode",
+}
+PAIR_MODE_KEYS: Final[Mapping[str, str]] = {
+    "rules": "pair.mode.rules",
+    "mock": "pair.mode.mock",
+    "local": "pair.mode.local",
+    "remote": "pair.mode.remote",
+}
+PAIR_MODE_UNKNOWN: Final = "pair.mode.unknown"
+_COUNT_NAMES: Final = (
+    "opportunity_count",
+    "impression_count",
+    "noticed_count",
+    "response_count",
+)
 _UTF8_BOM: Final = b"\xef\xbb\xbf"
 _REPORT_HEADERS: Final[Mapping[str, str]] = {
     "X-Frame-Options": "DENY",
@@ -139,6 +165,80 @@ def parse_guide_query(request: Request) -> Language:
         return parse_language(items[0][1])
     except ValueError:
         raise GuideQueryError("guide query is invalid") from None
+
+
+def _manifest_count(manifest: object, name: str) -> int:
+    value = getattr(manifest, name, 0)
+    if type(value) is not int or isinstance(value, bool):
+        raise ValueError("saved run count is not an integer")
+    return value
+
+
+def facts_from_verified_run(stored: StoredCityRun) -> PairRunFacts:
+    """Read the public counts a verified run already exposes.
+
+    The fields are the same ones ``WorkbenchRunSummary`` publishes. This does not
+    scan the event log and does not re-run the simulation.
+    """
+
+    if not isinstance(stored, StoredCityRun):
+        raise TypeError("verified run is required")
+    manifest = stored.manifest
+    scenario = stored.spatial_scenario
+    cognition = stored.cognition_input
+    return PairRunFacts(
+        run_id=manifest.run_id,
+        city_id=stored.pack.city_id,
+        scenario_id=None if scenario is None else scenario.scenario_id,
+        seed=str(manifest.seed),
+        days=manifest.days,
+        agent_count=manifest.agent_count,
+        run_schema_version=manifest.schema_version,
+        cognition_mode=None if cognition is None else cognition.mode,
+        opportunity_count=_manifest_count(manifest, "opportunity_count"),
+        impression_count=_manifest_count(manifest, "impression_count"),
+        noticed_count=_manifest_count(manifest, "noticed_count"),
+        response_count=_manifest_count(manifest, "response_count"),
+    )
+
+
+def _pair_side(facts: PairRunFacts, language: Language) -> dict[str, object]:
+    catalog = load_catalog(language)
+    mode_key = PAIR_MODE_KEYS.get(facts.cognition_mode or "", PAIR_MODE_UNKNOWN)
+    return {
+        "run_id": facts.run_id,
+        "city_id": facts.city_id,
+        "scenario_id": facts.scenario_id,
+        "seed": facts.seed,
+        "days": facts.days,
+        "agent_count": facts.agent_count,
+        "schema_version": facts.run_schema_version,
+        "mode_key": mode_key,
+        "mode_label": catalog.text(mode_key),
+        "opportunity_count": facts.opportunity_count,
+        "impression_count": facts.impression_count,
+        "noticed_count": facts.noticed_count,
+        "response_count": facts.response_count,
+    }
+
+
+def pair_page_context(sheet: PairSheet, language: Language) -> dict[str, object]:
+    """Template values for one pair page. Deltas are omitted when the pair is refused."""
+
+    if not isinstance(sheet, PairSheet):
+        raise TypeError("pair page needs a presenter pair sheet")
+    deltas = None
+    if sheet.comparable and sheet.deltas is not None:
+        deltas = {name: sheet.deltas.count(name) for name in _COUNT_NAMES}
+    return {
+        "pair_left": _pair_side(sheet.left, language),
+        "pair_right": _pair_side(sheet.right, language),
+        "pair_comparable": sheet.comparable,
+        "pair_deltas": deltas,
+        "pair_reasons": tuple(
+            {"code": code, "key": PAIR_REASON_KEYS[code]} for code in sheet.reasons
+        ),
+    }
 
 
 def _invalid_query() -> JSONResponse:
@@ -307,7 +407,7 @@ def _report_links(run_id: str, language: Language) -> RunReportLinks:
 
 
 def install_guide_routes(app: FastAPI, context: GuideRouteContext) -> None:
-    """Add the eight guide routes (spec 1.1) to ``app``; all of them are reads."""
+    """Add the nine guide routes to ``app``; all of them are reads."""
     if not isinstance(context, GuideRouteContext):
         raise TypeError("context must be a GuideRouteContext")
     if not isinstance(context.csrf_token, str) or not context.csrf_token:
@@ -329,6 +429,7 @@ def install_guide_routes(app: FastAPI, context: GuideRouteContext) -> None:
         job_id: str | None = None,
         error: Mapping[str, object] | None = None,
         status_code: int = 200,
+        extra: Mapping[str, object] | None = None,
     ) -> HTMLResponse:
         catalog = load_catalog(language)
         document = (
@@ -354,6 +455,7 @@ def install_guide_routes(app: FastAPI, context: GuideRouteContext) -> None:
                     for code in LANGUAGES
                 ],
                 error=error,
+                **(dict(extra) if extra else {}),
                 **template_functions(catalog),
             )
         )
@@ -507,6 +609,36 @@ def install_guide_routes(app: FastAPI, context: GuideRouteContext) -> None:
     def guide_report_download(run_id: str, request: Request) -> Response:
         return report(run_id, request, download=True)
 
+    @app.get("/guide/pair/{left}/{right}", include_in_schema=False)
+    def guide_pair(left: str, right: str, request: Request) -> Response:
+        try:
+            language = parse_guide_query(request)
+        except GuideQueryError:
+            return _invalid_query()
+        left_id = portable(left)
+        right_id = portable(right)
+        if left_id is None or right_id is None:
+            return error_page(language, status_code=404, key="error.not_found")
+        path = f"/guide/pair/{left_id}/{right_id}"
+        try:
+            sheet = pair_sheet(
+                facts_from_verified_run(context.load_verified_run(left_id)),
+                facts_from_verified_run(context.load_verified_run(right_id)),
+            )
+        except GuideRunMissing:
+            return error_page(language, status_code=404, key="error.not_found", path=path)
+        except (GuideRunUnverifiable, StorageError, TypeError, ValueError):
+            return error_page(language, status_code=409, key="error.unavailable", path=path)
+        return page(
+            "pair.html.j2",
+            language=language,
+            title_key="pair.title",
+            page_css="guide-setup.css",
+            page_script=None,
+            path=path,
+            extra=pair_page_context(sheet, language),
+        )
+
     @app.get("/guide/assets/{asset_name}", include_in_schema=False)
     def guide_asset(asset_name: str) -> Response:
         return _asset_response(asset_name, shell_headers)
@@ -533,12 +665,17 @@ __all__ = [
     "GUIDE_ROUTE_PATHS",
     "GUIDE_STATIC_ASSETS",
     "GUIDE_TEMPLATES",
+    "PAIR_MODE_KEYS",
+    "PAIR_MODE_UNKNOWN",
+    "PAIR_REASON_KEYS",
     "GuideQueryError",
     "GuideRouteContext",
     "GuideRunMissing",
     "GuideRunUnverifiable",
+    "facts_from_verified_run",
     "guide_environment",
     "guide_template_source",
     "install_guide_routes",
+    "pair_page_context",
     "parse_guide_query",
 ]

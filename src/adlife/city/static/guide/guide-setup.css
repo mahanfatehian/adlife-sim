@@ -230,6 +230,51 @@
 
 .setup-runs__more { margin: 0; }
 
+.setup-pair-sheet,
+.setup-pair-columns,
+.setup-pair-notes,
+.setup-pair-deltas {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+
+.setup-pair-columns { display: grid; }
+
+@media (min-width: 48rem) {
+  .setup-pair-columns { grid-template-columns: 1fr 1fr; }
+}
+
+.setup-pair-facts {
+  inline-size: 100%;
+  border-collapse: collapse;
+}
+
+.setup-pair-facts th,
+.setup-pair-facts td {
+  text-align: start;
+  vertical-align: top;
+  padding-block: 0.15rem;
+  padding-inline: 0.4rem 0;
+}
+
+.setup-pair-facts th {
+  color: var(--ink-2);
+  font-weight: 600;
+}
+
+.setup-pair-picker label {
+  display: block;
+  margin-block-end: var(--s-1);
+}
+
+.setup-pair-picker select {
+  display: block;
+  inline-size: 100%;
+  max-inline-size: 28rem;
+  margin-block-end: var(--s-3);
+}
+
 /* The AI connection component */
 
 .setup-conn {
