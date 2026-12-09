@@ -1,0 +1,40 @@
+"""The presentation start must say which port to use when 8765 is taken."""
+
+from __future__ import annotations
+
+import socket
+
+import pytest
+
+from adlife.cli.errors import CommandError, ExitCode
+from adlife.cli.port_guard import (
+    loopback_port_is_taken,
+    next_free_loopback_port,
+    presentation_guide_url,
+    presentation_port_message,
+    require_free_presentation_port,
+)
+
+
+def _bound_port() -> socket.socket:
+    held = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    held.bind(("127.0.0.1", 0))
+    held.listen(1)
+    return held
+
+
+def test_a_free_ephemeral_port_is_not_taken() -> None:
+    held = _bound_port()
+    port = held.getsockname()[1]
+    held.close()
+    assert loopback_port_is_taken(port) is False
+
+
+def test_a_listening_port_is_taken() -> None:
+    held = _bound_port()
+    try:
+        assert loopback_port_is_taken(held.getsockname()[1]) is True
+    finally:
+        held.close()
+
+
