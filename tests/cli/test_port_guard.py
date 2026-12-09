@@ -48,3 +48,16 @@ def test_the_fallback_skips_a_taken_neighbor(monkeypatch: pytest.MonkeyPatch) ->
     assert next_free_loopback_port(8765) == 8767
 
 
+def test_the_guide_url_stays_on_loopback() -> None:
+    assert presentation_guide_url(8765) == "http://127.0.0.1:8765/guide"
+    with pytest.raises(ValueError):
+        presentation_guide_url(0)
+
+
+def test_an_exhausted_span_does_not_invent_a_url(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr("adlife.cli.port_guard.next_free_loopback_port", lambda port: None)
+    message = presentation_port_message(8765)
+    assert "next 20 ports are taken" in message
+    assert "http://" not in message
+
+
