@@ -145,6 +145,23 @@ def command(
 
     providers_ok, providers_detail = _providers_available()
     checks.append(_check("providers", providers_ok, providers_detail))
+    from adlife.cli.presentation import load_presentation_catalog
+
+    catalog = load_presentation_catalog()
+    from adlife.cli.port_guard import presentation_catalog_detail
+
+    checks.append(
+        _check(
+            "presentation-catalog",
+            catalog.ready,
+            presentation_catalog_detail(
+                len(catalog.towns),
+                len(catalog.products),
+                len(catalog.people),
+                ready=catalog.ready,
+            ),
+        )
+    )
 
     if offline:
         checks.append(_check("offline", True, "no network access performed (--offline)"))
