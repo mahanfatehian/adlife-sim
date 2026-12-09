@@ -34,7 +34,7 @@ uv run adlife present
 
 If a browser does not open, use the address the terminal prints: `http://127.0.0.1:8765/guide`.
 
-If that port is taken:
+If that port is taken, `adlife present` exits before the server starts and prints the next free port. Run that command and open the address it prints.
 
 ```bash
 uv run adlife present --port 9000
