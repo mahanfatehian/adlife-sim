@@ -42,6 +42,32 @@ COUNT_LABELS: Final = {
     "noticed_count": "Noticed count",
     "response_count": "Response count",
 }
+REASON_SENTENCES: Final[Mapping[str, str]] = {
+    "schema": (
+        "These saved runs do not both use the current saved format, so their counts "
+        "are not subtracted."
+    ),
+    "city": (
+        "These saved runs used different fictional towns, so their counts are not subtracted."
+    ),
+    "scenario": (
+        "These saved runs used different fictional products, so their counts are not subtracted."
+    ),
+    "seed": "These saved runs used different seeds, so their counts are not subtracted.",
+    "days": (
+        "These saved runs lasted a different number of days, so their counts are not subtracted."
+    ),
+    "people": (
+        "These saved runs used a different number of fictional people, so their counts "
+        "are not subtracted."
+    ),
+    "same-run": "These names are the same saved run, so there is nothing to subtract.",
+    "same-mode": (
+        "These saved runs used the same cognition mode, so a presenter pair is not shown."
+    ),
+}
+DELTA_LIMIT_SENTENCE: Final = "A higher notice count is not a better ad."
+DELTA_DIRECTION_SENTENCE: Final = "This number is right minus left."
 _RUN_ID: Final = re.compile(r"^[a-z0-9][a-z0-9-]{0,39}$")
 _CITY_ID: Final = re.compile(r"^[a-z0-9][a-z0-9-]{0,79}$")
 _SEED: Final = re.compile(r"^(?:0|[1-9][0-9]{0,18})$")
@@ -206,6 +232,10 @@ class PairSheet:
         if unknown:
             raise ValueError("refusal reason is not a presenter-pair code")
 
+    @property
+    def reason_sentences(self) -> tuple[str, ...]:
+        return tuple(REASON_SENTENCES[code] for code in self.reasons)
+
 
 def _read(summary: object, name: str) -> object:
     if isinstance(summary, Mapping):
@@ -302,6 +332,48 @@ def pair_sheet(left: PairRunFacts, right: PairRunFacts) -> PairSheet:
     )
 
 
+def sheet_lines(sheet: PairSheet) -> tuple[str, ...]:
+    """Human lines. A refusal lists reason codes and never a subtracted count."""
+
+    if not isinstance(sheet, PairSheet):
+        raise TypeError("sheet lines need a presenter pair sheet")
+    lines = [
+        "Presenter pair sheet",
+        f"Left run: {sheet.left.run_id}",
+        f"Right run: {sheet.right.run_id}",
+        f"Left mode: {sheet.left.cognition_mode or 'unrecorded'}",
+        f"Right mode: {sheet.right.cognition_mode or 'unrecorded'}",
+        *sheet.disclosures,
+    ]
+    if sheet.comparable and sheet.deltas is not None:
+        lines.append(DELTA_DIRECTION_SENTENCE)
+        lines.append(DELTA_LIMIT_SENTENCE)
+        for name, value in sheet.deltas.as_pairs():
+            lines.append(
+                f"{COUNT_LABELS[name]}: {value}. {DELTA_DIRECTION_SENTENCE} "
+                f"{DELTA_LIMIT_SENTENCE}"
+            )
+        return tuple(lines)
+    lines.append("This pair is refused. No count is subtracted.")
+    for code, sentence in zip(sheet.reasons, sheet.reason_sentences, strict=True):
+        lines.append(f"{code}: {sentence}")
+    rendered = tuple(lines)
+    _refuse_numeric_deltas(sheet, rendered)
+    return rendered
+
+
+def _refuse_numeric_deltas(sheet: PairSheet, lines: tuple[str, ...]) -> None:
+    """A refused sheet must not carry the subtraction it declined to make."""
+
+    if sheet.comparable or sheet.deltas is not None:
+        return
+    for line in lines:
+        if any(line.startswith(label) for label in COUNT_LABELS.values()):
+            raise ValueError("a refused pair printed a numeric delta")
+        if DELTA_DIRECTION_SENTENCE in line and any(character.isdigit() for character in line):
+            raise ValueError("a refused pair printed a numeric delta")
+
+
 def sheet_document(sheet: PairSheet) -> dict[str, object]:
     """JSON object for one sheet. A refusal has ``deltas`` set to null."""
 
@@ -316,6 +388,7 @@ def sheet_document(sheet: PairSheet) -> dict[str, object]:
         "right": sheet.right.as_document(),
         "deltas": deltas,
         "reasons": list(sheet.reasons),
+        "reason_sentences": list(sheet.reason_sentences),
         "disclosures": list(sheet.disclosures),
     }
 
@@ -323,10 +396,13 @@ def sheet_document(sheet: PairSheet) -> dict[str, object]:
 __all__ = [
     "COUNT_FIELDS",
     "COUNT_LABELS",
+    "DELTA_DIRECTION_SENTENCE",
+    "DELTA_LIMIT_SENTENCE",
     "DISCLOSURE_SENTENCES",
     "PAIR_SCHEMA_VERSION",
     "PAIR_SHEET_SCHEMA_VERSION",
     "REASON_CODES",
+    "REASON_SENTENCES",
     "PairDeltas",
     "PairRunFacts",
     "PairSheet",
@@ -334,4 +410,5 @@ __all__ = [
     "pair_sheet",
     "refusal_reasons",
     "sheet_document",
+    "sheet_lines",
 ]
