@@ -37,6 +37,7 @@ def test_offline_doctor_reports_every_check(tmp_path: Path) -> None:
         "sqlite-json1",
         "utf-8",
         "providers",
+        "presentation-catalog",
         "offline",
     } <= names
     assert all(check["ok"] for check in document["checks"])
@@ -128,6 +129,8 @@ def test_doctor_human_mode_names_the_checks(tmp_path: Path) -> None:
     assert result.exit_code == 0, result.output
     assert "package" in result.stdout.lower()
     assert "sqlite" in result.stdout.lower()
+    assert "presentation-catalog" in result.stdout
+    assert "7 towns, 10 products, 12 people" in result.stdout
 
 
 @pytest.mark.parametrize(
