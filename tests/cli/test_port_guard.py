@@ -38,3 +38,13 @@ def test_a_listening_port_is_taken() -> None:
         held.close()
 
 
+def test_the_fallback_skips_a_taken_neighbor(monkeypatch: pytest.MonkeyPatch) -> None:
+    taken = {8765, 8766}
+
+    def probe(port: int) -> bool:
+        return port in taken
+
+    monkeypatch.setattr("adlife.cli.port_guard.loopback_port_is_taken", probe)
+    assert next_free_loopback_port(8765) == 8767
+
+
