@@ -1,0 +1,20 @@
+"""Loopback port checks for the presentation start."""
+
+from __future__ import annotations
+
+import socket
+
+from adlife.cli.errors import CommandError, ExitCode
+
+_PROBE_TIMEOUT_SECONDS = 0.2
+_FALLBACK_SPAN = 20
+
+
+def loopback_port_is_taken(port: int) -> bool:
+    """True when something on this computer already accepts connections on the port."""
+    if port < 1 or port > 65535:
+        raise ValueError("port must be between 1 and 65535")
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
+        probe.settimeout(_PROBE_TIMEOUT_SECONDS)
+        return probe.connect_ex(("127.0.0.1", port)) == 0
+
