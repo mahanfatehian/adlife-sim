@@ -78,3 +78,11 @@ def test_the_catalog_detail_names_the_packaged_counts() -> None:
     assert "incomplete" in presentation_catalog_detail(1, 1, 1, ready=False)
 
 
+def test_require_free_presentation_port_is_a_conflict() -> None:
+    held = _bound_port()
+    try:
+        with pytest.raises(CommandError) as captured:
+            require_free_presentation_port(held.getsockname()[1])
+        assert captured.value.exit_code == ExitCode.CONFLICT
+    finally:
+        held.close()
