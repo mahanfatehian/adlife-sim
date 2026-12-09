@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Presenter pair sheet</title>
+<style>
+  :root {
+    color-scheme: light;
+    --ink: #1c1915;
+    --muted: #5c564c;
+    --line: #d9d1c3;
+    --paper: #f7f3ea;
+    --card: #fffdf8;
+    --warn: #6b3a1f;
+  }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 16px/1.5 Georgia, "Iowan Old Style", Palatino, serif;
+  }
+  main {
+    max-width: 46rem;
+    margin: 0 auto;
+    padding: 1.5rem;
+  }
+  h1, h2 { font-weight: 600; line-height: 1.2; }
+  h1 { font-size: 1.8rem; margin: 0 0 0.5rem; }
+  h2 { font-size: 1.15rem; margin: 1.5rem 0 0.5rem; }
+  p, li { margin: 0.35rem 0; }
+  .lead { color: var(--muted); }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 0.4rem;
+    padding: 1rem 1.1rem;
+    margin: 1rem 0;
+  }
+  .disclosures { padding-inline-start: 1.2rem; }
+  .grid { display: grid; gap: 1rem; }
+  @media (min-width: 40rem) {
+    .grid { grid-template-columns: 1fr 1fr; }
+  }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: start; vertical-align: top; padding: 0.2rem 0.4rem 0.2rem 0; }
+  th { color: var(--muted); font-weight: 600; width: 42%; }
+  .delta { font-variant-numeric: tabular-nums; }
+  .refused { color: var(--warn); }
+  code { font-family: ui-monospace, Consolas, monospace; }
+</style>
+</head>
+<body>
+<main>
+  <p class="lead">Read-only presenter sheet</p>
+  <h1>Two saved runs</h1>
+  <p class="lead">This page does not start a simulation and does not call an AI.</p>
+  <ul class="disclosures">
+    {% for sentence in disclosures %}
+    <li>{{ sentence }}</li>
+    {% endfor %}
+  </ul>
+  <div class="grid">
+    <section class="card" aria-labelledby="left-heading">
+      <h2 id="left-heading">Left run</h2>
+      <table>
+        {% for row in left_rows %}
+        <tr><th>{{ row.label }}</th><td>{{ row.value }}</td></tr>
+        {% endfor %}
+      </table>
+    </section>
+    <section class="card" aria-labelledby="right-heading">
+      <h2 id="right-heading">Right run</h2>
+      <table>
+        {% for row in right_rows %}
+        <tr><th>{{ row.label }}</th><td>{{ row.value }}</td></tr>
+        {% endfor %}
+      </table>
+    </section>
+  </div>
+  {% if comparable %}
+  <section class="card" aria-labelledby="delta-heading">
+    <h2 id="delta-heading">Right minus left</h2>
+    <p>{{ direction_sentence }} {{ limit_sentence }}</p>
+    {% for row in delta_rows %}
+    <p class="delta">{{ row.label }}: {{ row.value }}. {{ row.direction }} {{ row.limit }}</p>
+    {% endfor %}
+  </section>
+  {% else %}
+  <section class="card refused" aria-labelledby="reason-heading">
+    <h2 id="reason-heading">This pair is refused</h2>
+    <p>No count is subtracted. The codes below are the only explanation.</p>
+    <ul>
+      {% for row in reason_rows %}
+      <li><code>{{ row.code }}</code> {{ row.sentence }}</li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+</main>
+</body>
+</html>
