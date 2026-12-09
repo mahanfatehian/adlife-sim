@@ -13,7 +13,7 @@ import {
 
 const SHOWN_RUNS = 8;
 const GUIDED_SCENARIO = /^guided-/;
-const PRODUCT_SCENARIO = /^guided-(device|coffee|meal|delivery|bike|books|fitness|music)$/;
+const PRODUCT_SCENARIO = /^guided-(device|coffee|meal|delivery|bike|books|fitness|music|tea|tram)$/;
 const RUN_ID = /^[a-z0-9][a-z0-9-]{0,39}$/;
 const TEMPLATE_BY_KEY = Object.freeze({
   device: "fictional-device-launch-v1",
@@ -24,6 +24,8 @@ const TEMPLATE_BY_KEY = Object.freeze({
   books: "fictional-book-box-v1",
   fitness: "fictional-fitness-app-v1",
   music: "fictional-music-stream-v1",
+  tea: "fictional-lantern-tea-v1",
+  tram: "fictional-night-tram-v1",
 });
 const MODES = new Set(["rules", "mock", "local", "remote"]);
 const PROVIDER_MODES = new Set(["local", "remote"]);
@@ -109,6 +111,111 @@ function runCard(run, products, models) {
 
 const shelf = { ordered: [], products: new Map(), models: new Map() };
 
+const PRACTICE_MODES = new Set(["rules", "mock"]);
+const PROVIDER_MODES = new Set(["local", "remote"]);
+
+function productName(run, products) {
+  const match = PRODUCT_SCENARIO.exec(run.scenario_id ?? "");
+  if (match === null) return t("start.runs.saved_run");
+  return products.get(TEMPLATE_BY_KEY[match[1]]) ?? t("start.runs.saved_run");
+}
+
+function optionFor(run, products) {
+  return el("option", {
+    text: `${productName(run, products)} · ${run.run_id}`,
+    attrs: { value: run.run_id },
+  });
+}
+
+function sameSetting(left, right, name) {
+  const leftValue = left[name] ?? null;
+  const rightValue = right[name] ?? null;
+  return leftValue === rightValue;
+}
+
+function presentationMatch(left, right) {
+  if (left.run_id === right.run_id) return false;
+  if (left.run_schema_version !== 10 || right.run_schema_version !== 10) return false;
+  if (!PRACTICE_MODES.has(left.cognition_mode) || !PROVIDER_MODES.has(right.cognition_mode)) {
+    return false;
+  }
+  if (left.cognition_mode === right.cognition_mode) return false;
+  return (
+    sameSetting(left, right, "city_id")
+    && sameSetting(left, right, "scenario_id")
+    && String(left.seed) === String(right.seed)
+    && sameSetting(left, right, "days")
+    && sameSetting(left, right, "agent_count")
+  );
+}
+
+function preferredPair(runs) {
+  const matches = [];
+  for (const left of runs) {
+    for (const right of runs) {
+      if (presentationMatch(left, right)) matches.push([left.run_id, right.run_id]);
+    }
+  }
+  matches.sort((left, right) => {
+    if (left[0] !== right[0]) return left[0] < right[0] ? -1 : 1;
+    if (left[1] === right[1]) return 0;
+    return left[1] < right[1] ? -1 : 1;
+  });
+  return matches[0];
+}
+
+function setPairStatus(text) {
+  const status = byId("pair-status");
+  status.hidden = text === "";
+  status.textContent = text;
+}
+
+function refreshPairLink() {
+  const open = byId("pair-open");
+  const left = byId("pair-left").value;
+  const right = byId("pair-right").value;
+  if (!RUN_ID.test(left) || !RUN_ID.test(right)) {
+    open.setAttribute("aria-disabled", "true");
+    open.setAttribute("href", href("/guide"));
+    setPairStatus(t("start.pair.need_two"));
+    return;
+  }
+  if (left === right) {
+    open.setAttribute("aria-disabled", "true");
+    open.setAttribute("href", href("/guide"));
+    setPairStatus(t("start.pair.same_run"));
+    return;
+  }
+  open.removeAttribute("aria-disabled");
+  open.setAttribute("href", href(`/guide/pair/${left}/${right}`));
+  setPairStatus("");
+}
+
+function fillPairPicker(runs, products) {
+  const leftSelect = byId("pair-left");
+  const rightSelect = byId("pair-right");
+  clear(leftSelect);
+  clear(rightSelect);
+  if (runs.length === 0) {
+    setPairStatus(t("start.pair.none"));
+    byId("pair-open").setAttribute("aria-disabled", "true");
+    byId("pair-open").setAttribute("href", href("/guide"));
+    return;
+  }
+  const options = runs.map((run) => optionFor(run, products));
+  const mirrors = runs.map((run) => optionFor(run, products));
+  leftSelect.append(...options);
+  rightSelect.append(...mirrors);
+  const preferred = preferredPair(runs);
+  if (preferred !== undefined) {
+    leftSelect.value = preferred[0];
+    rightSelect.value = preferred[1];
+  } else if (runs.length > 1) {
+    rightSelect.value = runs[1].run_id;
+  }
+  refreshPairLink();
+}
+
 function showRuns(count) {
   const list = byId("runs-list");
   clear(list);
@@ -140,6 +247,7 @@ function renderRuns(runs, products, models) {
     status.hidden = true;
     showRuns(SHOWN_RUNS);
   }
+  fillPairPicker(shelf.ordered, products);
   const backups = usable.filter((run) => run.run_schema_version === 10 && isGuided(run)).length;
   const item = byId("preflight-backups");
   if (backups > 0) setCheck(item, "ok", tn("start.preflight.backups", backups));
@@ -171,6 +279,8 @@ async function main() {
   await initI18n();
   byId("preflight-motion").hidden = !prefersReducedMotion();
   byId("runs-all").addEventListener("click", showAllRuns);
+  byId("pair-left").addEventListener("change", refreshPairLink);
+  byId("pair-right").addEventListener("change", refreshPairLink);
   const banner = byId("active-job");
   const tasks = [
     mountConnection(byId("start-connection"), { variant: "full", onChange: renderAiStatus }),

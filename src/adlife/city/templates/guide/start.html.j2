@@ -55,6 +55,18 @@
       <p class="setup-runs__more">
         <button id="runs-all" type="button" class="g-btn g-btn--secondary" hidden>{{ tr("common.show_all") }}</button>
       </p>
+      <div id="pair-picker" class="setup-pair-picker">
+        <h3 id="pair-title" class="g-section-title">{{ tr("start.pair.title") }}</h3>
+        <p id="pair-lead">{{ tr("start.pair.lead") }}</p>
+        <label for="pair-left">{{ tr("start.pair.left") }}</label>
+        <select id="pair-left"></select>
+        <label for="pair-right">{{ tr("start.pair.right") }}</label>
+        <select id="pair-right"></select>
+        <p>
+          <a id="pair-open" class="g-btn g-btn--secondary" href="/guide?lang={{ lang }}">{{ tr("start.pair.open") }}</a>
+        </p>
+        <p id="pair-status" hidden>{{ tr("start.pair.waiting") }}</p>
+      </div>
     </section>
   </div>
 </div>
