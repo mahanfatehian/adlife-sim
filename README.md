@@ -29,7 +29,7 @@ These are the commands. Run them from a terminal. On Windows, PowerShell is enou
 
 4. In the app, click **New simulation**. On card **3 · The AI**, keep **Practice answers**. Click **Run simulation**. A few seconds later the story and the report are ready.
 
-If port 8765 is taken, start again with `uv run adlife present --port 9000` and open `http://127.0.0.1:9000/guide`.
+If port 8765 is taken, `adlife present` stops before the server starts and names the next free port. Run the command it prints, then open the address it prints.
 
 The frozen university snapshot is the `defense-ready` branch. A fresh clone follows `main`. Do not treat `defense-ready` as the branch these commands update.
 
