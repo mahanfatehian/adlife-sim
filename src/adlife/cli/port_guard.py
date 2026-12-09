@@ -29,3 +29,10 @@ def next_free_loopback_port(start: int) -> int | None:
             return candidate
     return None
 
+
+def presentation_guide_url(port: int) -> str:
+    """The guided-page address for one loopback port."""
+    if port < 1 or port > 65535:
+        raise ValueError("port must be between 1 and 65535")
+    return f"http://127.0.0.1:{port}/guide"
+
