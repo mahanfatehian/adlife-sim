@@ -68,6 +68,10 @@ REASON_SENTENCES: Final[Mapping[str, str]] = {
 }
 DELTA_LIMIT_SENTENCE: Final = "A higher notice count is not a better ad."
 DELTA_DIRECTION_SENTENCE: Final = "This number is right minus left."
+PRACTICE_MODES: Final = frozenset({"rules", "mock"})
+PROVIDER_MODES: Final = frozenset({"local", "remote"})
+MAX_SKIPPED_PAIRS: Final = 12
+NO_PRESENTATION_PAIR: Final = "No comparable pair is saved."
 _RUN_ID: Final = re.compile(r"^[a-z0-9][a-z0-9-]{0,39}$")
 _CITY_ID: Final = re.compile(r"^[a-z0-9][a-z0-9-]{0,79}$")
 _SEED: Final = re.compile(r"^(?:0|[1-9][0-9]{0,18})$")
@@ -332,6 +336,136 @@ def pair_sheet(left: PairRunFacts, right: PairRunFacts) -> PairSheet:
     )
 
 
+@dataclass(frozen=True, slots=True)
+class SkippedPair:
+    """One candidate the chooser did not show, with the same refusal codes."""
+
+    left_run_id: str
+    right_run_id: str
+    reasons: tuple[str, ...]
+    sentences: tuple[str, ...]
+
+    def __post_init__(self) -> None:
+        if (
+            _RUN_ID.fullmatch(self.left_run_id) is None
+            or _RUN_ID.fullmatch(self.right_run_id) is None
+        ):
+            raise ValueError("a skipped pair needs portable run identifiers")
+        if self.reasons != tuple(code for code in REASON_CODES if code in self.reasons):
+            raise ValueError("skipped reasons must use the stable code order")
+        if self.sentences != tuple(REASON_SENTENCES[code] for code in self.reasons):
+            raise ValueError("skipped sentences must match their reason codes")
+
+
+@dataclass(frozen=True, slots=True)
+class PairChoice:
+    """At most one presenter pair, plus a capped explanation of the rest."""
+
+    choice: PairSheet | None
+    skipped: tuple[SkippedPair, ...]
+    omitted_count: int
+
+    def __post_init__(self) -> None:
+        if self.choice is not None and not isinstance(self.choice, PairSheet):
+            raise TypeError("presentation choice must be a pair sheet")
+        if self.choice is not None and not self.choice.comparable:
+            raise ValueError("a presentation choice must be comparable")
+        if not isinstance(self.skipped, tuple) or any(
+            not isinstance(item, SkippedPair) for item in self.skipped
+        ):
+            raise TypeError("skipped pairs must be a tuple of explanations")
+        if len(self.skipped) > MAX_SKIPPED_PAIRS:
+            raise ValueError("skipped pair list exceeds its cap")
+        if type(self.omitted_count) is not int or self.omitted_count < 0:
+            raise ValueError("omitted pair count must be a non-negative integer")
+
+
+def _presentation_orientation(left: PairRunFacts, right: PairRunFacts) -> bool:
+    return left.cognition_mode in PRACTICE_MODES and right.cognition_mode in PROVIDER_MODES
+
+
+def choose_presentation_pair(runs: tuple[PairRunFacts, ...]) -> PairChoice:
+    """Pick at most one practice-left, model-right pair. This function does no I/O.
+
+    Several matches keep the lexicographically smallest ``(left.run_id, right.run_id)``.
+    Refused candidates are explained with the same reason codes, capped at 12 so a
+    large workspace cannot explode the page.
+    """
+
+    if type(runs) is not tuple or any(not isinstance(item, PairRunFacts) for item in runs):
+        raise TypeError("presentation choice needs a tuple of saved-run facts")
+    preferred: list[tuple[str, str, PairSheet]] = []
+    rejected: list[SkippedPair] = []
+    for left_index, left in enumerate(runs):
+        for right_index, right in enumerate(runs):
+            if left_index == right_index:
+                continue
+            sheet = pair_sheet(left, right)
+            if sheet.comparable and _presentation_orientation(left, right):
+                preferred.append((left.run_id, right.run_id, sheet))
+                continue
+            if not sheet.reasons:
+                continue
+            rejected.append(
+                SkippedPair(
+                    left_run_id=left.run_id,
+                    right_run_id=right.run_id,
+                    reasons=sheet.reasons,
+                    sentences=sheet.reason_sentences,
+                )
+            )
+    preferred.sort(key=lambda item: (item[0], item[1]))
+    rejected.sort(key=lambda item: (item.left_run_id, item.right_run_id, item.reasons))
+    shown = rejected[:MAX_SKIPPED_PAIRS]
+    return PairChoice(
+        choice=None if not preferred else preferred[0][2],
+        skipped=tuple(shown),
+        omitted_count=len(rejected) - len(shown),
+    )
+
+
+def choice_lines(choice: PairChoice) -> tuple[str, ...]:
+    """Human lines for the workspace card. No server is started."""
+
+    if not isinstance(choice, PairChoice):
+        raise TypeError("choice lines need a presentation choice")
+    lines = ["Presentation pair", *DISCLOSURE_SENTENCES]
+    if choice.choice is None:
+        lines.append(NO_PRESENTATION_PAIR)
+    else:
+        lines.extend(sheet_lines(choice.choice))
+    if choice.skipped:
+        lines.append("Refused pairs:")
+        for item in choice.skipped:
+            lines.append(f"{item.left_run_id} {item.right_run_id}: {', '.join(item.reasons)}")
+            lines.extend(item.sentences)
+    if choice.omitted_count:
+        lines.append(f"{choice.omitted_count} other refused pairs are not listed.")
+    return tuple(lines)
+
+
+def choice_document(choice: PairChoice) -> dict[str, object]:
+    if not isinstance(choice, PairChoice):
+        raise TypeError("choice document needs a presentation choice")
+    selected = None if choice.choice is None else sheet_document(choice.choice)
+    return {
+        "schema_version": PAIR_SHEET_SCHEMA_VERSION,
+        "kind": "presentation-choice",
+        "choice": selected,
+        "skipped": [
+            {
+                "left_run_id": item.left_run_id,
+                "right_run_id": item.right_run_id,
+                "reasons": list(item.reasons),
+                "sentences": list(item.sentences),
+            }
+            for item in choice.skipped
+        ],
+        "omitted_count": choice.omitted_count,
+        "disclosures": list(DISCLOSURE_SENTENCES),
+    }
+
+
 def sheet_lines(sheet: PairSheet) -> tuple[str, ...]:
     """Human lines. A refusal lists reason codes and never a subtracted count."""
 
@@ -399,13 +533,22 @@ __all__ = [
     "DELTA_DIRECTION_SENTENCE",
     "DELTA_LIMIT_SENTENCE",
     "DISCLOSURE_SENTENCES",
+    "MAX_SKIPPED_PAIRS",
+    "NO_PRESENTATION_PAIR",
     "PAIR_SCHEMA_VERSION",
     "PAIR_SHEET_SCHEMA_VERSION",
+    "PRACTICE_MODES",
+    "PROVIDER_MODES",
     "REASON_CODES",
     "REASON_SENTENCES",
+    "PairChoice",
     "PairDeltas",
     "PairRunFacts",
     "PairSheet",
+    "SkippedPair",
+    "choice_document",
+    "choice_lines",
+    "choose_presentation_pair",
     "facts_from_summary",
     "pair_sheet",
     "refusal_reasons",
