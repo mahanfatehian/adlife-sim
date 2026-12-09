@@ -113,6 +113,8 @@ Print the blank-machine presentation card, then start the same server as `adlife
 `--card-only` prints the card and does not start the server. The card names the clone,
 `uv sync`, `uv run adlife present`, `http://127.0.0.1:8765/guide`, and the two clicks:
 New simulation, then Run simulation, with Practice answers. It does not install Git or uv.
+If the chosen port is already in use, it exits 3 and names the next free loopback port.
+It does not start the server in that case.
 
 ## `adlife app [--workspace PATH] [--port N] [--open/--no-open] [--provider-origin ID=URL] [--provider-key-env ID=ENVIRONMENT_VARIABLE]`
 
