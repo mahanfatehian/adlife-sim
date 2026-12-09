@@ -18,3 +18,14 @@ def loopback_port_is_taken(port: int) -> bool:
         probe.settimeout(_PROBE_TIMEOUT_SECONDS)
         return probe.connect_ex(("127.0.0.1", port)) == 0
 
+
+def next_free_loopback_port(start: int) -> int | None:
+    """The next free loopback port after start, within a short span."""
+    for offset in range(1, _FALLBACK_SPAN + 1):
+        candidate = start + offset
+        if candidate > 65535:
+            return None
+        if not loopback_port_is_taken(candidate):
+            return candidate
+    return None
+
