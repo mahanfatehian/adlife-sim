@@ -61,3 +61,11 @@ def test_an_exhausted_span_does_not_invent_a_url(monkeypatch: pytest.MonkeyPatch
     assert "http://" not in message
 
 
+def test_the_taken_port_message_names_a_free_fallback(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr("adlife.cli.port_guard.next_free_loopback_port", lambda port: 9000)
+    message = presentation_port_message(8765)
+    assert "port 8765 is already in use" in message
+    assert "--port 9000" in message
+    assert "http://127.0.0.1:9000/guide" in message
+
+
