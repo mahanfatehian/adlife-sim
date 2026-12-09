@@ -10,6 +10,7 @@ import typer
 from adlife.cli.commands.guided_app import command as start_app
 from adlife.cli.errors import command_boundary
 from adlife.cli.output import info
+from adlife.cli.port_guard import require_free_presentation_port
 from adlife.cli.presentation import card_lines
 
 
@@ -34,4 +35,5 @@ def command(
         info(line)
     if card_only:
         return
+    require_free_presentation_port(port)
     start_app(workspace=workspace, port=port, open_browser=open_browser)
