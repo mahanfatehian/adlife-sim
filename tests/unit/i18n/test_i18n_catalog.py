@@ -62,6 +62,7 @@ GUIDE_TEMPLATE_NAMES = (
     "new.html.j2",
     "job.html.j2",
     "story.html.j2",
+    "pair.html.j2",
 )
 # Python modules that name catalog keys as plain string literals (titles, errors, refs).
 KEY_USING_MODULES = (
@@ -205,8 +206,9 @@ def test_english_catalog_is_the_normative_appendix_a_key_set() -> None:
     # six: the headline and moment line, and in-character versions of the how-it-works
     # box, the reaction glossary line and the names and feelings limits. Inner thoughts add
     # six: the setup's title, help and cost lines, and the story's title, other-languages
-    # toggle and note.
-    assert len(english.message_keys()) == 581
+    # toggle and note. The presenter pair sheet adds the start-page picker and the
+    # pair-page labels, reason sentences, mode names and the three disclosure lines.
+    assert len(english.message_keys()) == 635
     assert english.text("progress.title.done") == "Simulation finished"
     assert english.text("progress.answered", resolved=3, total=10) == "3 of 10 answered"
     assert english.text("common.app") == "AdLife Lab"
@@ -606,6 +608,7 @@ NAMESPACES = frozenset(
         "persona",
         "creative",
         "city",
+        "pair",
     }
 )
 # File names such as "story.html.j2" look like keys but name packaged resources.
