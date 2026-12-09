@@ -107,6 +107,21 @@ This command does not run or persist the advertising engine. Its minute-addressa
 frames model illustrative home/work/leisure travel on local roads; they are not
 traffic measurements or real-person predictions. See [city-pilot.md](city-pilot.md).
 
+## `adlife pair --workspace PATH LEFT RIGHT`
+
+Read two already saved runs and print a presenter pair sheet. `--card` with no run ids
+prints the one chosen pair from the verified workspace list, or says no comparable pair
+is saved. It does not start the server, does not re-run a simulation, and does not call
+an AI provider. Practice answers still need no API key.
+
+A pair is comparable only when both runs are schema-v10, share city, scenario, seed,
+days, and agent count, and use different run ids and different cognition modes. The
+printed counts are right minus left. A refused pair exits 0, prints the three
+disclosures and the reason codes (`schema`, `city`, `scenario`, `seed`, `days`,
+`people`, `same-run`, `same-mode`), and does not print a subtracted number. A missing
+run or an unsafe id exits 2. People, towns, and products stay fictional. A difference
+is not a cause, not sales, and not a launch.
+
 ## `adlife present [--workspace PATH] [--port N] [--open/--no-open] [--card-only]`
 
 Print the blank-machine presentation card, then start the same server as `adlife app`.
@@ -238,6 +253,9 @@ The process-local control API exposes these bounded catalog, job, and discovery 
 - `GET /guide/runs/{run_id}/report/download` takes the same `lang` query and returns the same
   report as a self-contained attachment named `adlife-report-{run_id}-{lang}.html`; neither
   report route writes to the workspace;
+- `GET /guide/pair/{left}/{right}` opens a read-only pair sheet for two saved runs. It
+  accepts only the `lang` query, does not write the workspace, and does not claim a cause,
+  a sale, or a launch. An unsafe id uses the refusal page and is not echoed;
 - `GET /api/runs/{run_id}/story` returns a verified schema-v10 run as `adlife-run-story-v1`
   story data with the map geometry and movement tracks; it accepts no query and refuses an
   older run with `404` `story-unavailable`;
@@ -822,4 +840,5 @@ context. V8 works with city-view, city-replay, city-metrics, city-compare and ho
 all-v8 city-study sources. Paired studies accept descriptive-only changes and refuse causal
 profile/state changes. Browser comparison/study/report download remains unshipped.
 The guided view's report download (`/guide/runs/{run_id}/report/download`) covers one saved
-schema-v10 run only; it is not a comparison or study report.
+schema-v10 run only. The guide can also open a pair sheet for two saved runs. That sheet
+still does not claim a cause, a sale, or a launch, and it is not a study report.

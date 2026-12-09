@@ -52,6 +52,8 @@ Leave the terminal open. Ctrl+C stops the app. Saved runs stay in `./adlife-work
 
 The story and the report open from that run. They use fictional people, a fictional town, and a fictional product. The numbers are simulated.
 
+If two saved runs share the town, product, seed, days, and number of people, the start page can open a pair sheet. Practice answers belong on the left and a local or online run on the right. The sheet does not claim a cause, a sale, or a launch. `uv run adlife pair --workspace ./adlife-workspace --card` prints that pair and does not start the server.
+
 ## What a fresh clone contains
 
 The guided setup can combine:

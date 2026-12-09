@@ -56,7 +56,8 @@ Ctrl+C there to stop it.
 
 The start page explains the idea in three boxes (**How it works**), checks what is ready
 (**Before you start**), sets up the **AI connection**, and lists your **Saved runs** with a
-link to each run's story and report. Switch language at any time with **English**,
+link to each run's story and report, and a control that opens a pair sheet for two saved
+runs. Switch language at any time with **English**,
 **Deutsch**, or **فارسی** at the top; every page keeps the page you are on.
 
 Click **New simulation** to set up a study.
@@ -264,10 +265,21 @@ uv run adlife city-replay ./adlife-workspace <run-name>
 
 ## Compare two saved runs
 
-The app shows one run. Comparing two saved runs is a command you run in the same folder
-where you started the app. It reads the saved files and does not call the AI again.
+The guide can open a pair sheet for two saved runs from the start page, or you can print
+the same sheet without starting the server:
 
-Both runs must come from this app, with the same town, the same number of people, the same
+```bash
+uv run adlife pair --workspace ./adlife-workspace <left-run> <right-run>
+```
+
+`uv run adlife pair --workspace ./adlife-workspace --card` names the one practice-versus-model
+pair the page would prefer, or says no comparable pair is saved. The sheet reads saved
+counts. It does not start a simulation and does not call the AI. A higher notice count is
+not a better ad. A difference is not a cause, not a sale, and not a launch.
+
+The older study commands still compare saved runs from the same folder. They read the saved
+files and do not call the AI again. For `city-compare`, both runs must come from this app,
+with the same town, the same number of people, the same
 number of days, and the same seed. A run saved by the current app pairs only with another
 run saved by the current app.
 
