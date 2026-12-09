@@ -57,3 +57,8 @@ def presentation_catalog_detail(towns: int, products: int, people: int, *, ready
         return "packaged presentation choices are incomplete"
     return f"{towns} towns, {products} products, {people} people"
 
+
+def require_free_presentation_port(port: int) -> None:
+    """Refuse to start the guided app when the port is already taken."""
+    if loopback_port_is_taken(port):
+        raise CommandError(presentation_port_message(port), ExitCode.CONFLICT)
