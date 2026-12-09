@@ -69,3 +69,12 @@ def test_the_taken_port_message_names_a_free_fallback(monkeypatch: pytest.Monkey
     assert "http://127.0.0.1:9000/guide" in message
 
 
+def test_the_catalog_detail_names_the_packaged_counts() -> None:
+    from adlife.cli.port_guard import presentation_catalog_detail
+
+    assert presentation_catalog_detail(7, 10, 12, ready=True) == (
+        "7 towns, 10 products, 12 people"
+    )
+    assert "incomplete" in presentation_catalog_detail(1, 1, 1, ready=False)
+
+
