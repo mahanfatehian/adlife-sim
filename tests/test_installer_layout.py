@@ -14,7 +14,7 @@ def test_windows_launcher_uses_the_bundled_interpreter() -> None:
     assert "python\\python.exe" in text
     assert "site-packages" in text
     assert "adlife.cli.app" in text
-    assert "sys.argv[0] = 'adlife'" in text
+    assert "PYTHONUTF8=1" in text
 
 
 def test_unix_launcher_uses_the_bundled_interpreter() -> None:

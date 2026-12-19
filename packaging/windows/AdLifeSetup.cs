@@ -80,7 +80,7 @@ internal static class AdLifeSetup
             && doctor.IndexOf("\"all_ok\":true", StringComparison.OrdinalIgnoreCase) < 0)
         {
             try { Directory.Delete(dest, true); } catch (IOException) { }
-            throw new InvalidOperationException("AdLife installed, but doctor did not pass.\n" + doctor);
+            throw new InvalidOperationException(FailedChecks(doctor));
         }
         Log("installed " + dest);
         if (!silent)
@@ -134,6 +134,41 @@ internal static class AdLifeSetup
         return zipPath;
     }
 
+    static string FailedChecks(string doctor)
+    {
+        var failed = new System.Collections.Generic.List<string>();
+        int cursor = 0;
+        while (true)
+        {
+            int nameAt = doctor.IndexOf("\"name\":", cursor, StringComparison.Ordinal);
+            if (nameAt < 0)
+            {
+                break;
+            }
+            int okAt = doctor.IndexOf("\"ok\":", nameAt, StringComparison.Ordinal);
+            if (okAt < 0)
+            {
+                break;
+            }
+            string tail = doctor.Substring(okAt + 5).TrimStart();
+            if (tail.StartsWith("false", StringComparison.OrdinalIgnoreCase))
+            {
+                int quote = doctor.IndexOf('"', nameAt + 7);
+                int end = quote < 0 ? -1 : doctor.IndexOf('"', quote + 1);
+                if (quote >= 0 && end > quote)
+                {
+                    failed.Add(doctor.Substring(quote + 1, end - quote - 1));
+                }
+            }
+            cursor = okAt + 5;
+        }
+        if (failed.Count == 0)
+        {
+            return "AdLife did not pass its install check.";
+        }
+        return "AdLife did not pass: " + string.Join(", ", failed.ToArray()) + ".";
+    }
+
     static string RunDoctor(string launcher)
     {
         var start = new ProcessStartInfo
@@ -146,6 +181,8 @@ internal static class AdLifeSetup
             CreateNoWindow = true,
             WorkingDirectory = Path.GetTempPath(),
         };
+        start.EnvironmentVariables["PYTHONUTF8"] = "1";
+        start.EnvironmentVariables["PYTHONIOENCODING"] = "utf-8";
         using (var process = Process.Start(start))
         {
             string stdout = process.StandardOutput.ReadToEnd();
