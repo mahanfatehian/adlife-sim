@@ -3,7 +3,8 @@ name: Release
 # Protected release pipeline. Trigger: signed annotated tags matching vX.Y.Z only.
 # Every step verifies before anything is published; the public GitHub release is
 # published only after the wheel, sdist, checksums, SBOM, and PyPI publication succeed.
-# AdLife ships as a Python package run with uv; there is no standalone executable.
+# AdLife ships a Python package for uv, and a separate installer workflow builds
+# AdLife-Setup-x64.exe, the macOS pkg, and the Linux deb.
 
 on:
   push:

@@ -30,3 +30,6 @@ demo-workbench/
 demo-guided*/
 
 .freebuff/
+
+# Built installers are produced by CI, not stored in git
+packaging/dist/

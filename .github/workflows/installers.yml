@@ -1,0 +1,130 @@
+name: Installers
+
+# Builds a downloadable installer for Windows, macOS, and Linux.
+# The Windows setup is an .exe. It installs a private Python and AdLife.
+# It does not use a Python the person already has.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "packaging/**"
+      - "src/**"
+      - "pyproject.toml"
+      - "uv.lock"
+      - ".github/workflows/installers.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    name: Windows setup.exe
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7
+        with:
+          version: "0.12.14"
+          python-version: "3.12.11"
+      - name: Build the install tree and the setup executable
+        shell: pwsh
+        run: |
+          python packaging/build_tree.py --dest "$env:RUNNER_TEMP\adlife-tree"
+          python packaging/windows/build_setup.py --tree "$env:RUNNER_TEMP\adlife-tree" --out "$env:RUNNER_TEMP\AdLife-Setup-x64.exe"
+      - name: Install and run the setup executable
+        shell: pwsh
+        run: |
+          $dest = Join-Path $env:RUNNER_TEMP "adlife-installed"
+          & "$env:RUNNER_TEMP\AdLife-Setup-x64.exe" /S /NoPath /NoShortcut "/D=$dest"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $version = & cmd /c "`"$dest\bin\adlife.cmd`" --version"
+          if ($version -notmatch "adlife ") { Write-Error "version failed: $version"; exit 1 }
+          $doctor = & cmd /c "`"$dest\bin\adlife.cmd`" --format json doctor --offline"
+          if ($doctor -notmatch '"all_ok": true' -and $doctor -notmatch '"all_ok":true') { Write-Error $doctor; exit 1 }
+          & cmd /c "`"$dest\bin\adlife.cmd`" app --help" | Out-Null
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: AdLife-Setup-x64
+          path: ${{ runner.temp }}/AdLife-Setup-x64.exe
+          if-no-files-found: error
+
+  macos:
+    name: macOS pkg
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7
+        with:
+          version: "0.12.14"
+          python-version: "3.12.11"
+      - name: Build and smoke the install tree
+        run: |
+          set -eu
+          python3 packaging/build_tree.py --dest "$RUNNER_TEMP/adlife-tree"
+          "$RUNNER_TEMP/adlife-tree/bin/adlife" --version
+          "$RUNNER_TEMP/adlife-tree/bin/adlife" --format json doctor --offline | grep -q '"all_ok": true'
+          sh packaging/macos/build_pkg.sh "$RUNNER_TEMP/adlife-tree" "$RUNNER_TEMP/AdLife-macOS.pkg"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: AdLife-macOS
+          path: ${{ runner.temp }}/AdLife-macOS.pkg
+          if-no-files-found: error
+
+  linux:
+    name: Linux deb
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7
+        with:
+          version: "0.12.14"
+          python-version: "3.12.11"
+      - name: Build, package, install, and smoke
+        run: |
+          set -eu
+          python3 packaging/build_tree.py --dest "$RUNNER_TEMP/adlife-tree"
+          "$RUNNER_TEMP/adlife-tree/bin/adlife" --version
+          "$RUNNER_TEMP/adlife-tree/bin/adlife" --format json doctor --offline | grep -q '"all_ok": true'
+          sh packaging/linux/build_deb.sh "$RUNNER_TEMP/adlife-tree" "$RUNNER_TEMP/adlife-lab.deb"
+          sudo dpkg -i "$RUNNER_TEMP/adlife-lab.deb"
+          adlife --version
+          adlife --format json doctor --offline | grep -q '"all_ok": true'
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: AdLife-linux-amd64
+          path: ${{ runner.temp }}/adlife-lab.deb
+          if-no-files-found: error
+
+  publish:
+    name: publish downloadable installers
+    needs: [windows, macos, linux]
+    if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53
+        with:
+          path: artifacts
+      - name: Publish the installers release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -eu
+          find artifacts -type f -print
+          if ! gh release view installers >/dev/null 2>&1; then
+            gh release create installers --latest=false --title "AdLife installers" \
+              --notes "Download AdLife-Setup-x64.exe for Windows. It installs AdLife and the adlife command. macOS uses the pkg. Debian and Ubuntu use the deb."
+          fi
+          gh release upload installers artifacts/AdLife-Setup-x64/AdLife-Setup-x64.exe \
+            artifacts/AdLife-macOS/AdLife-macOS.pkg \
+            artifacts/AdLife-linux-amd64/adlife-lab.deb --clobber

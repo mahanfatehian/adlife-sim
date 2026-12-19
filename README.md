@@ -56,6 +56,8 @@ AdLife can be used in two ways, and both run entirely on your computer:
 
 ## Install
 
+Download the Windows installer from the [installers release](https://github.com/mahanfatehian/adlife-sim/releases/tag/installers): `AdLife-Setup-x64.exe`. Run it. It installs AdLife for the current user, including a private Python, and adds the `adlife` command. Open a new terminal and run `adlife doctor --offline`, then `adlife app`. macOS uses `AdLife-macOS.pkg`. Debian and Ubuntu use `adlife-lab.deb`. Those files are built by the Installers workflow.
+
 You need [uv](https://docs.astral.sh/uv/getting-started/installation/); it installs a suitable
 Python (3.11, 3.12, or 3.13) for you. Then, once:
 
