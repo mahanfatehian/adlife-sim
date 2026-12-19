@@ -49,17 +49,21 @@ def build_tree(destination: Path) -> Path:
         raise SystemExit("uv build did not write a wheel")
     wheel = wheels[-1]
     _run(["uv", "python", "install", PYTHON_VERSION])
-    found = _run(
-        [
-            "uv",
-            "python",
-            "find",
-            "--managed-python",
-            "--directory",
-            str(destination),
-            PYTHON_VERSION,
-        ]
-    ).strip().splitlines()[-1]
+    found = (
+        _run(
+            [
+                "uv",
+                "python",
+                "find",
+                "--managed-python",
+                "--directory",
+                str(destination),
+                PYTHON_VERSION,
+            ]
+        )
+        .strip()
+        .splitlines()[-1]
+    )
     source = python_prefix(Path(found))
     shutil.copytree(source, destination / "python", symlinks=False)
     site = destination / "site-packages"
